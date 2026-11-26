@@ -17,8 +17,8 @@ export const STOPS: TourStop[] = [
   {
     target: "impact",
     title: "The flagship story",
-    // resume: AmeriSave bullets (Lighthouse 28 → 78, LCP 23.2s → 2.2s)
-    body: "AmeriSave, 2025–present. Lighthouse mobile went 28 → 78, LCP 23.2s → 2.2s. Flip the tabs to walk each metric.",
+    // resume: AmeriSave bullets (33,000+ users, ~60% loans, 2–3 deploys/week, Gemini outreach service)
+    body: "AmeriSave, 2025–present: 33,000+ daily users, ~60% of funded loans, 2–3 production deploys a week — plus a Gemini-powered AI outreach service.",
   },
   {
     target: "experience",
@@ -35,8 +35,8 @@ export const STOPS: TourStop[] = [
   {
     target: "ask",
     title: "Interrogate the resume",
-    // site behavior: closed-domain Q&A; Redis is in the resume's Backend skills
-    body: "A Q&A over everything on this page. Try a suggestion — or ask whether he knows Redis.",
+    // site behavior: closed-domain Q&A; Jira is in the resume's DevOps skills
+    body: "A Q&A over everything on this page. Try a suggestion — or ask whether he knows Jira.",
   },
   {
     target: "contact",

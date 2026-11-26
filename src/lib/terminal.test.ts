@@ -14,12 +14,13 @@ describe("terminal", () => {
 
   test("metrics reports the exact resume figures", () => {
     const out = text("metrics").join("\n");
-    expect(out).toContain("33,000+ daily users");
+    expect(out).toContain("33,000+ unique daily users");
     expect(out).toContain("~60% of funded loans");
-    expect(out).toContain("28 → 78 (+179%)");
-    expect(out).toContain("23.2s → 2.2s (−91%)");
-    expect(out).toContain("TBT −71%");
+    expect(out).toContain("2–3 production deploys/week");
     expect(out).toContain("7-engineer team");
+    expect(out).toContain("on-call tech lead");
+    expect(out).toContain("several hundred dealerships");
+    expect(out).toContain("6-engineer Agile team");
   });
 
   test("experience covers both roles and education", () => {
@@ -35,7 +36,7 @@ describe("terminal", () => {
       expect(out).toContain(group);
     }
     expect(out).toContain("Playwright");
-    expect(out).toContain("Zustand");
+    expect(out).toContain("Google Gemini API");
   });
 
   test("contact prints real contact details", () => {
@@ -60,7 +61,7 @@ describe("terminal", () => {
   });
 
   test("resume opens the PDF and clear empties the screen", () => {
-    expect(runTermCommand("resume", "light").action).toEqual({ type: "open", url: "NikolasDujakovichResume.pdf" });
+    expect(runTermCommand("resume", "light").action).toEqual({ type: "open", url: "Nikolas-Dujakovich-Resume.pdf" });
     const cleared = runTermCommand("clear", "light");
     expect(cleared.action).toEqual({ type: "clear" });
     expect(cleared.lines).toHaveLength(0);

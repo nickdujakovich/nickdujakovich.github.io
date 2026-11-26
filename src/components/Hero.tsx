@@ -23,7 +23,7 @@ export function Hero() {
         {profile.tagline}
       </p>
       <p class="animate-rise max-w-[62ch] text-lg leading-relaxed" style={{ "animation-delay": "230ms" }}>
-        Technical owner of AmeriSave's flagship digital lending platform, serving <strong>{heroHighlights.dailyUsers} daily users</strong> and powering
+        Technical owner of AmeriSave's flagship digital lending platform, serving <strong>{heroHighlights.dailyUsers} daily users</strong> and supporting
         approximately <strong>{heroHighlights.fundedLoans} of funded loans</strong>. I lead architecture and modernization of cloud-native microservices —
         most recently with <strong>{heroHighlights.recentStack}</strong>.
       </p>

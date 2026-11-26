@@ -5,20 +5,20 @@ import { Skills } from "./Skills";
 afterEach(() => cleanup());
 
 describe("Skills", () => {
-  test("renders all 8 groups and all 49 skills", () => {
+  test("renders all 8 groups and all 30 skills", () => {
     render(() => <Skills />);
     const groups = screen.getByTestId("skill-groups");
     expect(groups.querySelectorAll("h3")).toHaveLength(8);
-    expect(groups.querySelectorAll("li")).toHaveLength(49);
-    expect(groups.textContent).toContain("Zustand");
-    expect(groups.textContent).toContain("PagerDuty");
+    expect(groups.querySelectorAll("li")).toHaveLength(30);
+    expect(groups.textContent).toContain("Tailwind CSS");
+    expect(groups.textContent).toContain("Jira");
   });
 
-  test("marks the 6 most-recent daily stack skills", () => {
+  test("marks the 4 most-recent daily stack skills", () => {
     render(() => <Skills />);
     const groups = screen.getByTestId("skill-groups");
     const marked = groups.querySelectorAll('[data-recent="true"]');
-    expect(marked).toHaveLength(6);
-    expect(groups.textContent).toContain("Nuxt 3");
+    expect(marked).toHaveLength(4);
+    expect(groups.textContent).toContain("Microsoft Azure");
   });
 });
