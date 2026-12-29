@@ -2,7 +2,7 @@
 
 Live at **https://nickdujakovich.github.io** (deploys from `main` via `.github/workflows/deploy.yml`).
 
-Single-page portfolio built with **SolidJS**, **TypeScript**, **Tailwind CSS v4**, and **Vite**, tested with **Vitest**. Every figure on the site is sourced from `NikolasDujakovichResume.pdf`, guarded by a data-integrity test suite (`src/data/resume.test.ts`).
+Single-page portfolio built with **SolidJS**, **TypeScript**, **Tailwind CSS v4**, and **Vite**, tested with **Vitest**. Every figure on the site is sourced from `Nikolas-Dujakovich-Resume.pdf`, guarded by a data-integrity test suite (`src/data/resume.test.ts`).
 
 ## Scripts
 

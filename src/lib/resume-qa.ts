@@ -1,4 +1,4 @@
-import { facts, perfMetrics, productionStackLine, profile, projects, recentSkills, skillGroups, totalSkills } from "../data/resume";
+import { facts, productionStackLine, profile, projects, recentSkills, skillGroups, totalSkills } from "../data/resume";
 
 export interface QALink {
   label: string;
@@ -10,7 +10,6 @@ export interface QAResponse {
 }
 
 const recent = new Set<string>(recentSkills);
-const byKey = Object.fromEntries(perfMetrics.map((m) => [m.key, m]));
 
 /** Skills too generic to match by name ("what are your skills?" must hit the skills entry, not "Skills"). */
 const GENERIC_SKILLS = new Set(["skills", "agents"]);
@@ -27,18 +26,15 @@ const padded = (s: string): string => ` ${norm(s)} `;
 function skillCandidates(skill: string): string[] {
   const n = norm(skill);
   const extra: Record<string, string[]> = {
-    "vue 3": ["vue"],
-    "nuxt 3": ["nuxt"],
     "node js": ["node", "nodejs"],
-    "tanstack query": ["tanstack"],
     "microsoft azure": ["azure"],
     "microsoft sql server": ["sql server", "sql"],
     "amazon web services aws": ["aws"],
-    "amazon ecs": ["ecs"],
-    "amazon s3": ["s3"],
     "rest apis": ["rest", "api"],
-    "ci cd": ["cicd", "ci"],
     "spring boot": ["spring"],
+    "google gemini api": ["gemini"],
+    "openai api": ["openai"],
+    "tailwind css": ["tailwind"],
   };
   return [n, ...(extra[n] ?? [])];
 }
@@ -95,26 +91,26 @@ const ENTRIES: Entry[] = [
   {
     keys: ["33", "33000", "60", "users", "loans", "scale", "traffic", "daily", "funded", "many people"],
     respond: () => ({
-      text: `InstaWizard serves ${facts.users} daily users and powers ${facts.loans} of funded loans.`,
+      text: `InstaWizard serves ${facts.users} daily users and supports ${facts.loans} of funded loans.`,
     }),
   },
   {
-    keys: ["lighthouse", "lcp", "pagespeed", "performance", "speed", "faster", "78", "web vitals", "blocking"],
+    keys: ["deploy", "release", "cadence", "ship", "often", "on call", "oncall", "uptime", "reliability", "reliable", "incident"],
     respond: () => ({
-      text: `Lighthouse mobile ${byKey.lighthouse.before} → ${byKey.lighthouse.after} (${byKey.lighthouse.delta}), LCP ${byKey.lcp.beforeLabel} → ${byKey.lcp.afterLabel} (${byKey.lcp.delta}), and TBT down ${byKey.tbt.delta.replace("−", "")}.`,
+      text: `2–3 production deployments per week with Product, Design, and QA — and he's the team's on-call technical lead, coordinating incidents and driving platform reliability for ${facts.users} daily users.`,
     }),
   },
   {
     keys: ["auto navigator search", "search micro", "car search", "cars search"],
     respond: () => ({
-      text: `The Auto Navigator Search Micro Frontend — integrated into Capital One's white-label platform so ${facts.dealerships} could adopt it.`,
+      text: `The Auto Navigator Search Micro Frontend — integrated into Capital One's white-label platform, now used by ${facts.dealerships} as their vehicle inventory system.`,
       links: [{ label: projects.autoSearch.shortUrl, url: projects.autoSearch.url }],
     }),
   },
   {
-    keys: ["capital one", "dealer navigator", "auto navigator", "dealer", "dealership", "plano", "texas", "white label", "previous", "last job", "before amerisave"],
+    keys: ["capital one", "dealer navigator", "auto navigator", "dealer", "dealership", "plano", "texas", "white label", "previous", "last job", "before amerisave", "hybrid"],
     respond: () => ({
-      text: `Senior Software Engineer at Capital One (Aug 2020 – Feb 2025, Plano, TX) on Auto Navigator and Dealer Navigator — he led the Search Micro Frontend white-label integration and owned the Trade-In Micro Frontend end to end.`,
+      text: `Senior Software Engineer at Capital One (Aug 2020 – Feb 2025, Plano, TX · Hybrid) on Auto Navigator and Dealer Navigator — he led the Search Micro Frontend white-label integration and owned the Trade-In Micro Frontend end to end.`,
       links: [{ label: projects.autoSearch.shortUrl, url: projects.autoSearch.url }],
     }),
   },
@@ -125,15 +121,15 @@ const ENTRIES: Entry[] = [
     }),
   },
   {
-    keys: ["observab", "datadog", "splunk", "new relic", "pagerduty", "pager duty", "monitor", "alert", "on call", "oncall"],
+    keys: ["observab", "datadog", "splunk", "new relic", "monitor", "alert"],
     respond: () => ({
-      text: `Datadog (RUM + APM, dashboards, monitors, alerting) at AmeriSave; New Relic and Splunk at Capital One; PagerDuty for on-call.`,
+      text: `Datadog (RUM + APM, dashboards, monitors, alerting) at AmeriSave; New Relic and Splunk at Capital One.`,
     }),
   },
   {
-    keys: ["team", "lead", "mentor", "manage", "interview", "incident", "intern"],
+    keys: ["team", "lead", "mentor", "manage", "interview", "intern"],
     respond: () => ({
-      text: `Technical leadership for a ${facts.team}: architecture reviews, mentoring, production incident leadership, technical interviews, and engineering standards — plus intern projects led at Capital One.`,
+      text: `Technical leadership for a ${facts.team} — mentoring, PR reviews, work assignment, interviews, and architectural guidance — plus on-call incident leadership; at Capital One he mentored juniors and led an intern project.`,
     }),
   },
   {
@@ -145,7 +141,7 @@ const ENTRIES: Entry[] = [
   {
     keys: ["stack", "tech", "technology", "technologies", "framework", "frontend", "backend", "languages", "programming"],
     respond: () => ({
-      text: `Most recently: Vue, Nuxt, Node.js, Fastify, TypeScript, and Azure. Full production stack: ${productionStackLine}.`,
+      text: `Most recently: Vue, Nuxt, TypeScript, Node.js, and Azure. Full production stack: ${productionStackLine}.`,
     }),
   },
   {
@@ -155,9 +151,9 @@ const ENTRIES: Entry[] = [
     }),
   },
   {
-    keys: [" ai ", "artificial", "cursor", "chatgpt", "Muse", "agent", "mcp", "llm"],
+    keys: [" ai ", "artificial", "cursor", "gemini", "openai", "llm", "machine learning"],
     respond: () => ({
-      text: `Cursor, Claude, and ChatGPT — plus agents, MCPs, and skills.`,
+      text: `He ships production AI — an Outreach Content service pairing the Google Gemini API with Salesforce Marketing Cloud for personalized emails — and uses Cursor for AI-assisted development.`,
     }),
   },
   {

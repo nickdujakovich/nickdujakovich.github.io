@@ -56,9 +56,9 @@ export function runTermCommand(raw: string, currentTheme: "light" | "dark"): Ter
       return {
         lines: [
           echo,
-          line("33,000+ daily users · ~60% of funded loans (InstaWizard)", "ok"),
-          line("Lighthouse mobile 28 → 78 (+179%) · LCP 23.2s → 2.2s (−91%) · TBT −71%", "ok"),
-          line("7-engineer team · hundreds of dealerships via white-label (Capital One)"),
+          line("33,000+ unique daily users · ~60% of funded loans (InstaWizard)", "ok"),
+          line("2–3 production deploys/week · 7-engineer team · on-call tech lead (AmeriSave)", "ok"),
+          line("several hundred dealerships via white-label · 6-engineer Agile team (Capital One)"),
         ],
         action: null,
       };
@@ -67,7 +67,7 @@ export function runTermCommand(raw: string, currentTheme: "light" | "dark"): Ter
         lines: [
           echo,
           line("2025–now  Senior SWE · AmeriSave Mortgage (Remote) — InstaWizard owner, Vue 3/Nuxt 3/Fastify/TS/Azure"),
-          line("2020–2025 Senior SWE · Capital One (Plano, TX) — Auto/Dealer Navigator, SolidJS/React/LitElement"),
+          line("2020–2025 Senior SWE · Capital One (Plano, TX · Hybrid) — Auto/Dealer Navigator, SolidJS/React/LitElement"),
           line("2015–2020 B.S. Computer Science · Cal State San Marcos"),
         ],
         action: null,

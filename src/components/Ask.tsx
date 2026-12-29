@@ -9,9 +9,9 @@ interface Message {
 }
 
 const SUGGESTIONS = [
-  "What was the Lighthouse improvement?",
+  "How often do you ship?",
   "Where can I see your work?",
-  "Do you know Redis?",
+  "Do you know Jira?",
   "How big is your team?",
 ];
 

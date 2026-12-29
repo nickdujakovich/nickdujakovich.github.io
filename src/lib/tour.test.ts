@@ -21,7 +21,7 @@ describe("tour stops", () => {
 
   test("narrates only resume figures", () => {
     const script = STOPS.map((s) => s.body).join(" ");
-    for (const figure of ["6+ years", "33,000+", "~60%", "28 → 78", "23.2s → 2.2s", "AmeriSave", "Capital One", "Redis"]) {
+    for (const figure of ["6+ years", "33,000+", "~60%", "2–3", "Gemini", "AmeriSave", "Capital One", "Jira"]) {
       expect(script).toContain(figure);
     }
   });
