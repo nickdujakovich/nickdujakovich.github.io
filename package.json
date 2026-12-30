@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "insights": "node analytics/local.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^6.0.0",

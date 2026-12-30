@@ -154,7 +154,6 @@ dialog.storm {
   font-size: 14px;
   margin-bottom: 16px;
 }
-.sim-grid select,
 .sim-grid input {
   font: inherit;
   color: white;

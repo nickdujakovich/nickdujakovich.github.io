@@ -1,3 +1,4 @@
+import { track } from "./metrics";
 import { For, Show, createSignal, onMount, onCleanup } from "solid-js";
 const regions = ["North Hills", "West Park", "East Lake"];
 const centers = [
@@ -33,6 +34,7 @@ export default function Storm(props: { close: () => void }) {
     setStage(0);
   }
   function run() {
+    track("storm");
     reset();
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setStage(4);
@@ -66,6 +68,7 @@ export default function Storm(props: { close: () => void }) {
             <select
               onChange={(e) => {
                 reset();
+                track("storm-region");
                 setRegion(+e.currentTarget.value);
               }}
             >
@@ -79,6 +82,7 @@ export default function Storm(props: { close: () => void }) {
             <select
               onChange={(e) => {
                 reset();
+                track("storm-business");
                 setRoof(e.currentTarget.value === "Roofing");
               }}
             >
@@ -90,6 +94,7 @@ export default function Storm(props: { close: () => void }) {
             Hail diameter · {size()}"
             <input
               type="range"
+              onChange={() => track("storm-size")}
               min=".5"
               max="2"
               step=".25"

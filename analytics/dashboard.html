@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Portfolio insights</title>
+  <link rel="stylesheet" href="/selects.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #0b0e0c;
+      color: #eff2e9;
+      font: 15px system-ui;
+      margin: auto;
+      width: min(1120px, 92%);
+      padding: 5vh 0;
+    }
+    header,
+    .row,
+    .tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    small,
+    dt {
+      font: 12px monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #bdff61;
+    }
+    h1 {
+      font-size: clamp(34px, 5vw, 62px);
+      letter-spacing: -0.065em;
+      margin: 10px 0;
+    }
+    button {
+      background: #192019;
+      color: #fff;
+      font: inherit;
+      padding: 10px 14px;
+      border-radius: 24px;
+      border: 1px solid #394337;
+      cursor: pointer;
+    }
+    p {
+      color: #a5b19f;
+      line-height: 1.55;
+      font-size: 14px;
+    }
+    dl,
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+    }
+    article,
+    dl div {
+      padding: 22px;
+      background: #131813;
+      border: 1px solid #283026;
+      border-radius: 17px;
+      min-width: 0;
+    }
+    dd {
+      margin: 6px 0 0;
+      font-size: 42px;
+      letter-spacing: -0.05em;
+    }
+    h2 {
+      font-size: 20px;
+      letter-spacing: -0.04em;
+      margin: 0 0 18px;
+    }
+    .grid {
+      grid-template-columns: 1fr 1fr;
+      margin-top: 15px;
+    }
+    .row {
+      margin-top: 14px;
+    }
+    b {
+      font: 14px monospace;
+      color: #bdff61;
+    }
+    progress {
+      width: 100%;
+      height: 6px;
+      accent-color: #bdff61;
+    }
+    #chart {
+      display: flex;
+      align-items: end;
+      height: 130px;
+      gap: 3px;
+    }
+    #chart i {
+      flex: 1;
+      background: #baff64;
+      border-radius: 4px 4px 0 0;
+      min-height: 2px;
+    }
+    #chart i:hover {
+      background: white;
+    }
+    #dates {
+      font: 12px monospace;
+      color: #a5b19f;
+      margin-top: 8px;
+    }
+    @media (max-width: 760px) {
+      dl {
+        grid-template-columns: 1fr 1fr;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      article,
+      dl div {
+        padding: 14px;
+      }
+      dd {
+        font-size: 32px;
+      }
+    }
+    .visits {
+      margin-top: 15px;
+    }
+    .visits details {
+      border-top: 1px solid #313c2d;
+      padding: 14px 0;
+    }
+    .visits summary {
+      cursor: pointer;
+      line-height: 1.7;
+    }
+    .visits summary span,
+    time {
+      color: #aabbac;
+      font: 13px monospace;
+    }
+    .visits time {
+      margin-right: 18px;
+    }
+    .visits b {
+      float: right;
+    }
+    .visits details > div {
+      padding: 7px 0;
+    }
+    .creator summary,
+    .creator a {
+      color: #bdff61;
+    }
+    .creator form {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .creator input {
+      background: #0b0e0c;
+      border: 1px solid #495348;
+      color: white;
+      border-radius: 12px;
+      padding: 12px;
+      font: inherit;
+      min-width: 0;
+      flex: 1;
+    }
+    #places {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+    #places span {
+      background: #202b1e;
+      color: #c3eea0;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    #activity {
+      max-height: 460px;
+      overflow: auto;
+    }
+    @media (max-width: 620px) {
+      .visits b {
+        float: none;
+        display: block;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <small>ND / Private dashboard</small>
+      <h1>Portfolio insights</h1>
+    </div>
+    <div class="tools">
+      <select id="source" aria-label="Traffic source">
+        <option value="/production">Production</option>
+        <option value="/data">Local preview</option></select
+      ><select aria-label="Date range" id="days">
+        <option value="7">Last 7 days</option>
+        <option value="30" selected>Last 30 days</option>
+        <option value="90">Last 90 days</option></select
+      ><button id="refresh">Refresh ↻</button>
+    </div>
+  </header>
+  <p id="status" role="status"></p>
+  <dl id="stats"></dl>
+  <article>
+    <h2>Visits per day</h2>
+    <div id="chart"></div>
+    <div class="row" id="dates"></div>
+  </article>
+  <article class="visits">
+    <h2>Recent visits</h2>
+    <p>
+      Open a visit to see its sequence of actions. Each page load gets a fresh
+      ID. Referral links can be forwarded and do not verify identity. Up to
+      2,000 recent events from the last seven days are shown. Locations are
+      network estimates. VPNs and mobile networks can show a different city.
+    </p>
+    <details class="creator">
+      <summary>Create a labeled link</summary>
+      <form id="make">
+        <input
+          required
+          maxlength="60"
+          id="label"
+          placeholder="e.g. Acme · Platform role"
+          aria-label="Private link label"
+        /><button>Create link</button>
+      </form>
+      <p>
+        Labels stay in this browser. Only a random code appears in the link.
+        Choose Local preview to try one here.
+      </p>
+      <div id="links"></div>
+    </details>
+    <div id="places"></div>
+    <div id="activity"></div>
+  </article>
+  <div class="grid" id="grid"></div>
+  <p>
+    Visits count page loads. Chapter views and journeys reaching Contact count
+    once per load. Link clicks measure intent, including opening the résumé PDF.
+    All dates use UTC. No visitor profiles or cookies.
+  </p>
+  <script>
+    const el = (id) => document.getElementById(id);
+    const labels = JSON.parse(
+      localStorage.getItem("application-links") || "{}",
+    );
+    let events = [];
+    function add(parent, tag, text) {
+      const child = document.createElement(tag);
+      child.textContent = text;
+      parent.append(child);
+      return child;
+    }
+    function showLinks() {
+      const list = el("links");
+      list.replaceChildren();
+      for (const [tag, name] of Object.entries(labels).reverse()) {
+        const row = add(list, "div", "");
+        row.className = "row";
+        add(row, "span", name);
+        const url =
+          (el("source").value === "/data"
+            ? "http://localhost:5190/"
+            : "https://nickdujakovich.github.io/") +
+          "?via=" +
+          tag;
+        const link = add(row, "a", tag.slice(0, 8) + " ↗");
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noreferrer";
+        const copy = add(row, "button", "Copy link");
+        copy.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(url);
+            copy.textContent = "Copied";
+          } catch {
+            prompt("Copy this link", url);
+          }
+        };
+      }
+    }
+    el("make").onsubmit = (e) => {
+      e.preventDefault();
+      const name = el("label").value.trim();
+      if (!name) return;
+      const tag = crypto.randomUUID().replaceAll("-", "").slice(0, 16);
+      labels[tag] = name;
+      localStorage.setItem("application-links", JSON.stringify(labels));
+      el("label").value = "";
+      showLinks();
+      showVisits();
+    };
+    const chapters = [
+      "Introduction",
+      "Capital One",
+      "AmeriSave",
+      "Production AI",
+      "StowCore",
+      "StormReach",
+      "Contact",
+    ];
+    const nodes = [
+      [],
+      ["Dealer site", "Search", "Inventory", "Trade-in"],
+      ["Application", "Services", "Data", "Observability"],
+      ["Context", "Gemini", "Content", "Salesforce"],
+      ["Facility", "Inventory", "Leasing", "Access"],
+      ["NOAA", "Geography", "Rules", "Campaign"],
+    ];
+    function describe(event) {
+      const [kind, n, i] = event.split("-");
+      if (kind === "chapter") return "Viewed " + chapters[n];
+      if (kind === "nav") return "Navigated to " + chapters[n];
+      if (kind === "case") return "Explored " + chapters[n];
+      if (kind === "node") return chapters[n] + " · Inspected " + nodes[n][i];
+      if (event.startsWith("agent-step"))
+        return (
+          "Inspected " +
+          [
+            "Datadog error",
+            "database",
+            "error diagnosis",
+            "frontend",
+            "proposed fix",
+            "automated tests",
+            "human approval",
+            "deployment",
+          ][i]
+        );
+      return (
+        {
+          visit: "Opened portfolio",
+          finish: "Reached Contact",
+          resume: "Clicked résumé",
+          contact: "Clicked email",
+          linkedin: "Clicked LinkedIn",
+          menu: "Opened menu",
+          back: "Returned to journey",
+          storm: "Ran hail simulation",
+          "agent-approved": "Approved simulated fix",
+          "agent-run": "Ran workflow",
+          "agent-open": "Opened command center",
+        }[event] || event.replaceAll("-", " ")
+      );
+    }
+    function showVisits() {
+      const list = el("activity");
+      list.replaceChildren();
+      const visits = new Map();
+      for (const item of events) {
+        if (!visits.has(item.visit)) visits.set(item.visit, []);
+        visits.get(item.visit).push(item);
+      }
+      const places = new Map();
+      el("places").replaceChildren();
+      if (!visits.size) add(list, "p", "No recent activity for this source.");
+      for (const [id, actions] of visits) {
+        actions.sort((a, b) => a.seq - b.seq);
+        const first = actions[0];
+        const title =
+          labels[first.tag] ||
+          (first.tag
+            ? "Link " + first.tag.slice(0, 8)
+            : {
+                direct: "Direct or unknown",
+                linkedin: "LinkedIn",
+                github: "GitHub",
+                external: "External site",
+                search: "Search",
+              }[first.source]);
+        const detail = add(list, "details", "");
+        const summary = add(detail, "summary", "");
+        const place = actions.find((action) => action.place)?.place;
+        if (place) places.set(place, (places.get(place) || 0) + 1);
+        add(
+          summary,
+          "strong",
+          title + " · " + (place || "Location unavailable"),
+        );
+        add(
+          summary,
+          "span",
+          " · Visit " +
+            id.slice(0, 6) +
+            " · " +
+            new Date(first.at * 1000)
+              .toISOString()
+              .slice(5, 16)
+              .replace("T", " ") +
+            " UTC",
+        );
+        add(summary, "b", actions.length + " events");
+        for (const entry of actions) {
+          const row = add(detail, "div", "");
+          add(
+            row,
+            "time",
+            new Date(entry.at * 1000).toISOString().slice(11, 19),
+          );
+          add(row, "span", describe(entry.event));
+        }
+      }
+      for (const [place, count] of [...places]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5))
+        add(
+          el("places"),
+          "span",
+          place + " · " + count + (count === 1 ? " visit" : " visits"),
+        );
+    }
+    let latest = 0;
+    async function render() {
+      const request = ++latest;
+      events = [];
+      el("places").replaceChildren();
+      el("activity").replaceChildren();
+      showLinks();
+      el("status").textContent = "Loading counts…";
+      for (const id of ["stats", "dates", "grid", "chart"])
+        el(id).replaceChildren();
+      const days = +el("days").value;
+      const dates = Array.from({ length: days }, (_, i) =>
+        new Date(Date.now() - (days - 1 - i) * 86400000)
+          .toISOString()
+          .slice(0, 10),
+      );
+      try {
+        const res = await fetch(el("source").value, { cache: "no-store" });
+        if (!res.ok) throw Error();
+        const result = await res.json();
+        if (request !== latest) return;
+        events = result.activity || [];
+        showVisits();
+        const rows = (result.totals || result).filter((r) =>
+          dates.includes(r.day),
+        );
+        if (request !== latest) return;
+        const count = (e, d) =>
+          rows.reduce(
+            (n, r) =>
+              n + (r.event === e && (!d || r.day === d) ? Number(r.count) : 0),
+            0,
+          );
+        const visits = count("visit");
+        el("status").textContent =
+          el("source").selectedOptions[0].textContent +
+          " · " +
+          (visits
+            ? "Updated " + new Date().toLocaleTimeString()
+            : "No visits recorded for this period.");
+        el("stats").innerHTML = Object.entries({
+          Visits: visits,
+          "Reached contact": visits
+            ? Math.round((count("finish") * 100) / visits) + "%"
+            : "—",
+          "Résumé opens": count("resume"),
+          "LinkedIn clicks": count("linkedin"),
+        })
+          .map(([k, v]) => "<div><dt>" + k + "</dt><dd>" + v + "</dd></div>")
+          .join("");
+        const series = dates.map((d) => count("visit", d));
+        el("chart").innerHTML = series
+          .map(
+            (n, i) =>
+              '<i title="' +
+              dates[i] +
+              " · " +
+              n +
+              ' visits" style="height:' +
+              (n * 100) / Math.max(1, ...series) +
+              '%"></i>',
+          )
+          .join("");
+        el("dates").innerHTML =
+          "<span>" +
+          dates[0] +
+          "</span><span>Peak " +
+          Math.max(...series) +
+          "</span><span>" +
+          dates.at(-1) +
+          "</span>";
+        const projects = [
+          "Capital One",
+          "AmeriSave",
+          "Production AI",
+          "StowCore",
+          "StormReach",
+        ];
+        function panel(title, names, keys) {
+          const values = keys.map((k) => count(k));
+          return (
+            "<article><h2>" +
+            title +
+            "</h2>" +
+            names
+              .map(
+                (name, i) =>
+                  '<div class="row">' +
+                  name +
+                  "<b>" +
+                  values[i] +
+                  '</b></div><progress aria-label="' +
+                  name +
+                  '" max="' +
+                  Math.max(...values, 1) +
+                  '" value="' +
+                  values[i] +
+                  '"></progress>',
+              )
+              .join("") +
+            "</article>"
+          );
+        }
+        el("grid").innerHTML =
+          panel(
+            "Chapter views",
+            projects,
+            projects.map((_, i) => "chapter-" + (i + 1)),
+          ) +
+          panel(
+            "Case studies opened",
+            projects,
+            projects.map((_, i) => "case-" + (i + 1)),
+          ) +
+          panel(
+            "Interactions",
+            [
+              "Command center opens",
+              "Workflow runs",
+              "Human approvals",
+              "Hail simulations",
+              "Email clicks",
+            ],
+            ["agent-open", "agent-run", "agent-approved", "storm", "contact"],
+          ) +
+          panel(
+            "Application links",
+            ["Platform", "Frontend", "Backend", "AI", "Leadership", "Founder"],
+            ["platform", "frontend", "backend", "ai", "lead", "founder"].map(
+              (s) => "role-" + s,
+            ),
+          );
+      } catch {
+        if (request !== latest) return;
+        el("status").textContent = "Could not load counts. Refresh to retry.";
+      }
+    }
+    el("refresh").onclick =
+      el("days").onchange =
+      el("source").onchange =
+        render;
+    render();
+  </script>
+</html>

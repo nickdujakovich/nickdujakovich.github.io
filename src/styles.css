@@ -580,3 +580,12 @@ footer:not(.started) label {
     gap: 10px;
   }
 }
+html:has(.agent-lab[open]) {
+  overflow: hidden;
+}
+.panel .privacy-note {
+  font-size: 11px;
+  line-height: 1.45;
+  padding: 10px 12px 3px;
+  border-top: 1px solid #ffffff15;
+}

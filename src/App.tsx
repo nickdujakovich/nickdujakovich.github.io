@@ -1,3 +1,5 @@
+import AgentLab from "./AgentLab";
+import { visit, track } from "./metrics";
 import Storm from "./Storm";
 import { systems, layouts } from "./systems";
 import "./explore.css";
@@ -28,10 +30,10 @@ const chapters = [
   ],
   [
     "Production AI",
-    "AmeriSave   /   AI & automation",
-    "Personalized\noutreach",
-    "I built a service that generates personalized messages with Gemini and delivers campaigns through Salesforce Marketing Cloud. Within engineering, I use Cursor agents to automate refactoring, testing and review.",
-    "Gemini API · Salesforce · Cursor",
+    "Engineering automation   /   AI",
+    "From error\nto fix",
+    "I built an agent that fetches Datadog errors, fixes the code and opens pull requests for my review. Once I merge a fix, GitLab handles deployment.",
+    "Datadog · AI agent · GitLab CI/CD",
   ],
   [
     "StowCore",
@@ -85,6 +87,7 @@ export default function App() {
   let inspect: (n: number, layout?: number) => void = () => {};
   let original: HTMLButtonElement, back!: HTMLButtonElement;
   function enter(button: HTMLButtonElement) {
+    track("case-" + index());
     original = button;
     cancelSnap();
     if (range() > 0)
@@ -95,14 +98,21 @@ export default function App() {
     back.focus({ preventScroll: true });
   }
   function exit() {
+    track("back");
     inspect(-1);
     explore(false);
     original.focus({ preventScroll: true });
   }
+  const [lab, setLab] = createSignal(false);
+  const centerOpacity = () =>
+    exploring()
+      ? 0
+      : Math.max(0, Math.min(1, (0.52 - Math.abs(position() - 3)) / 0.32));
   const [open, setOpen] = createSignal(false);
   let leaveTimer = 0;
   function showMenu(value: boolean) {
     clearTimeout(leaveTimer);
+    if (value && !open()) track("menu");
     setOpen(value);
   }
   const [position, seek] = createSignal(0);
@@ -117,6 +127,7 @@ export default function App() {
     cancelSnap();
     showMenu(false);
     if (!chapters[n]) return;
+    track("nav-" + n);
     if (range() <= 0) {
       set(n);
       seek(n);
@@ -149,6 +160,7 @@ export default function App() {
       );
     tick();
     const timer = setInterval(tick, 15000);
+    visit();
     const art = sculpture(canvas);
     inspect = art.inspect;
     let frame = 0,
@@ -168,6 +180,8 @@ export default function App() {
           : position() + delta * amount;
       seek(next);
       set(Math.round(next));
+      if (Math.abs(next - index()) < 0.09 && index() > 0)
+        track(index() === end ? "finish" : "chapter-" + index(), true);
       art.go(next);
       frame = next === target || reduced() ? 0 : requestAnimationFrame(sync);
     }
@@ -181,7 +195,7 @@ export default function App() {
     };
     function settle() {
       const step = range() / end;
-      if (exploring() || step <= 0 || touching) return;
+      if (lab() || exploring() || step <= 0 || touching) return;
       const start = scrollY;
       const distance = Math.round(start / step) * step - start;
       if (Math.abs(distance) < 1) return;
@@ -239,6 +253,7 @@ export default function App() {
     window.addEventListener("scroll", scroll, { passive: true });
     window.addEventListener("resize", scroll);
     function key(e: KeyboardEvent) {
+      if (lab()) return;
       if (exploring()) {
         if (!storm() && e.key === "Escape") exit();
         return;
@@ -282,7 +297,15 @@ export default function App() {
     });
   });
   return (
-    <main classList={{ exploring: exploring() }}>
+    <main
+      onClick={(e) => {
+        const url = (e.target as Element).closest("a")?.getAttribute("href");
+        if (url?.startsWith("mailto:")) track("contact");
+        else if (url?.includes("linkedin.com")) track("linkedin");
+        else if (url?.endsWith(".pdf")) track("resume");
+      }}
+      classList={{ exploring: exploring() }}
+    >
       <header inert={exploring()}>
         <button aria-label="Introduction" class="logo" onClick={() => go(0)}>
           <svg width="58" height="34" viewBox="0 0 58 34" fill="currentColor">
@@ -353,6 +376,11 @@ export default function App() {
                     </button>
                   )}
                 </For>
+                <p class="privacy-note">
+                  This site records approximate city and region, referral
+                  categories, link codes and interactions for seven days. Enable
+                  Do Not Track or Global Privacy Control to opt out.
+                </p>
               </div>
             </div>
           </Show>
@@ -363,6 +391,7 @@ export default function App() {
           <For each={chapters}>
             {(chapter, n) => (
               <article
+                classList={{ "ai-story": n() === 3 }}
                 style={textStyle(n())}
                 aria-hidden={index() !== n()}
                 inert={index() !== n()}
@@ -378,12 +407,17 @@ export default function App() {
                 <p>{chapter[3]}</p>
                 <Show when={chapter[4]}>
                   <aside>{chapter[4]}</aside>
-                  <button
-                    class="inspect"
-                    onClick={(e) => enter(e.currentTarget)}
-                  >
-                    Explore the system <Arrow angle={-45} />
-                  </button>
+                  <div class="chapter-actions">
+                    <button
+                      class="inspect"
+                      onClick={(e) => enter(e.currentTarget)}
+                    >
+                      {n() === 3
+                        ? "AI outreach case study"
+                        : "Explore the system"}{" "}
+                      <Arrow angle={-45} />
+                    </button>
+                  </div>
                 </Show>
                 <Show when={n() === 6}>
                   <div class="links">
@@ -412,7 +446,13 @@ export default function App() {
             <h2>{study().title}</h2>
             <p>{study().problem}</p>{" "}
             <Show when={index() === 5}>
-              <button class="pill" onClick={() => simulate(true)}>
+              <button
+                class="pill"
+                onClick={() => {
+                  track("storm-open");
+                  simulate(true);
+                }}
+              >
                 Simulate a hailstorm <Arrow angle={-45} />
               </button>
             </Show>
@@ -426,7 +466,7 @@ export default function App() {
             <p class="result">{study().result}</p>
           </div>
         </Show>
-        <figure>
+        <figure style={{ opacity: 1 - centerOpacity() }}>
           <canvas ref={canvas} aria-hidden="true" />
           <Show when={exploring()}>
             <For each={study().nodes}>
@@ -439,6 +479,7 @@ export default function App() {
                     top: layouts[index() - 1].points[i()][1] * 100 + "%",
                   }}
                   onClick={() => {
+                    track("node-" + index() + "-" + i());
                     select(i());
                     inspect(i());
                   }}
@@ -451,9 +492,38 @@ export default function App() {
             </For>
           </Show>
         </figure>
+        <div
+          class="cc-stage"
+          inert={centerOpacity() < 0.8}
+          style={{
+            opacity: centerOpacity(),
+            visibility: centerOpacity() ? "visible" : "hidden",
+            transform: "translateY(" + (1 - centerOpacity()) * 18 + "px)",
+          }}
+        >
+          <AgentLab
+            active={centerOpacity() >= 0.8}
+            open={() => {
+              cancelSnap();
+              track("agent-open");
+              setLab(true);
+            }}
+            close={() => {
+              track("agent-close");
+              setLab(false);
+            }}
+            onRun={() => track("agent-run")}
+            onApprove={() => track("agent-approved")}
+          />
+        </div>
       </section>
       <Show when={storm()}>
-        <Storm close={() => simulate(false)} />
+        <Storm
+          close={() => {
+            track("storm-close");
+            simulate(false);
+          }}
+        />
       </Show>
       <Show when={exploring()}>
         <div class="guide">
