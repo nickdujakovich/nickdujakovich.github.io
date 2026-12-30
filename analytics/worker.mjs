@@ -50,14 +50,19 @@ export class PortfolioCounts extends DurableObject {
     };
   }
 }
+const portfolioOrigins = new Set([
+  "https://nickdujakovich.github.io",
+  "https://nickdujakovich.pages.dev",
+]);
 export default {
   async fetch(request, env) {
+    const origin = request.headers.get("Origin");
     const path = new URL(request.url).pathname;
     const db = env.COUNTS.getByName("portfolio");
     if (
       path === "/event" &&
       request.method === "POST" &&
-      request.headers.get("Origin") === "https://nickdujakovich.github.io"
+      portfolioOrigins.has(origin)
     ) {
       if (Number(request.headers.get("content-length") ?? 101) > 100)
         return new Response(null, { status: 400 });
@@ -67,7 +72,8 @@ export default {
       return new Response(null, {
         status: 204,
         headers: {
-          "Access-Control-Allow-Origin": "https://nickdujakovich.github.io",
+          "Access-Control-Allow-Origin": origin,
+          Vary: "Origin",
         },
       });
     }

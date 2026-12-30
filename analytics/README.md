@@ -4,7 +4,7 @@ Run `npm run insights` on this Mac with Node 22.20 or newer and open [the dashbo
 
 Production reads aggregate counts and recent activity from the Cloudflare Worker `nd-portfolio-insights`. Its SQLite Durable Object binding is `COUNTS` (class `PortfolioCounts`). The server obtains the private read credential from `~/.portfolio-insights/read-key` and sends it only to the Worker. The Worker stores the SHA-256 digest of the full authorization header in `READ_HASH`. Keep the key out of the repository and all Vite variables. Back it up securely or rotate the key and digest together when changing computers.
 
-Local preview reads `~/.portfolio-insights/preview.sqlite`. Run the portfolio with `npm run dev` on port 5190 while the dashboard is running to record preview events. Click Refresh after exploring. The production collector accepts events from the GitHub Pages origin. Publishing the portfolio does not redeploy the Worker.
+Local preview reads `~/.portfolio-insights/preview.sqlite`. Run the portfolio with `npm run dev` on port 5190 while the dashboard is running to record preview events. Click Refresh after exploring. The production collector accepts events only from `https://nickdujakovich.github.io` and `https://nickdujakovich.pages.dev`. Publishing the portfolio does not redeploy the Worker.
 
 ## Understanding counts
 
