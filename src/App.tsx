@@ -92,7 +92,6 @@ export default function App() {
   function enter(button: HTMLButtonElement) {
     track("case-" + index());
     original = button;
-    cancelSnap();
     if (range() > 0)
       window.scrollTo({ top: (range() * index()) / end, behavior: "instant" });
     select(0);
@@ -111,7 +110,6 @@ export default function App() {
   function launch(name: Panel) {
     if (open()) trigger.focus({ preventScroll: true });
     showMenu(false);
-    cancelSnap();
     track(name + "-open");
     setPanel(name);
   }
@@ -137,9 +135,7 @@ export default function App() {
     document.documentElement.scrollHeight - window.innerHeight;
   const reduced = () =>
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  let cancelSnap = () => {};
   function go(n: number) {
-    cancelSnap();
     showMenu(false);
     if (!chapters[n]) return;
     track("nav-" + n);
@@ -178,69 +174,19 @@ export default function App() {
     onCleanup(visit());
     const art = sculpture(canvas);
     inspect = art.inspect;
-    let frame = 0,
-      last = 0;
-    function sync(now: number) {
+    let frame = 0;
+    function sync() {
+      frame = 0;
       const target = Math.min(
         end,
         Math.max(0, (scrollY * end) / (range() || 1)),
       );
-      const delta = target - position();
-      const amount = 1 - Math.exp(-Math.min(50, now - last) / 65);
-      last = now;
-      const next = reduced()
-        ? Math.round(target)
-        : Math.abs(delta) < 0.0005
-          ? target
-          : position() + delta * amount;
+      const next = reduced() ? Math.round(target) : target;
       seek(next);
       set(Math.round(next));
       if (Math.abs(next - index()) < 0.09 && index() > 0)
         track(index() === end ? "finish" : "chapter-" + index(), true);
       art.go(next);
-      frame = next === target || reduced() ? 0 : requestAnimationFrame(sync);
-    }
-    let idle = 0,
-      snapping = 0,
-      touching = false;
-    cancelSnap = () => {
-      clearTimeout(idle);
-      cancelAnimationFrame(snapping);
-      snapping = 0;
-    };
-    function settle() {
-      const step = range() / end;
-      if (panel() || lab() || exploring() || step <= 0 || touching) return;
-      const start = scrollY;
-      const distance = Math.round(start / step) * step - start;
-      if (Math.abs(distance) < 1) return;
-      const duration = 460 + 540 * Math.abs(distance / step);
-      const began = performance.now();
-      function ease(now: number) {
-        const t = reduced() ? 1 : Math.min(1, (now - began) / duration);
-        window.scrollTo({
-          top: start + distance * t * t * (3 - 2 * t),
-          behavior: "instant",
-        });
-        snapping = t < 1 ? requestAnimationFrame(ease) : 0;
-      }
-      snapping = requestAnimationFrame(ease);
-    }
-    let previousY = scrollY;
-    function scheduleSnap() {
-      clearTimeout(idle);
-      const direction = scrollY - previousY;
-      previousY = scrollY;
-      if (touching || snapping) return;
-      // Allow longer pauses when settling would undo the latest gesture.
-      const offset = (scrollY * end) / (range() || 1);
-      const reversing = (Math.round(offset) - offset) * direction < 0;
-      idle = window.setTimeout(settle, reversing ? 1200 : 800);
-    }
-    function touch(e: TouchEvent) {
-      touching = e.touches.length > 0;
-      cancelSnap();
-      if (!touching) scheduleSnap();
     }
     const events = new AbortController();
     const options = { passive: true, signal: events.signal };
@@ -251,18 +197,9 @@ export default function App() {
       },
       options,
     );
-    window.addEventListener("wheel", cancelSnap, options);
-    window.addEventListener("pointerdown", cancelSnap, options);
-    window.addEventListener("touchstart", touch, options);
-    window.addEventListener("touchend", touch, options);
-    window.addEventListener("touchcancel", touch, options);
     function scroll() {
       setStarted(scrollY > 0);
-      scheduleSnap();
-      if (!frame) {
-        last = performance.now() - 16;
-        frame = requestAnimationFrame(sync);
-      }
+      if (!frame) frame = requestAnimationFrame(sync);
     }
     scroll();
     window.addEventListener("scroll", scroll, { passive: true });
@@ -302,7 +239,6 @@ export default function App() {
     onCleanup(() => {
       clearTimeout(leaveTimer);
       events.abort();
-      cancelSnap();
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", scroll);
       window.removeEventListener("resize", scroll);
@@ -534,7 +470,6 @@ export default function App() {
           <AgentLab
             active={centerOpacity() >= 0.8}
             open={() => {
-              cancelSnap();
               track("agent-open");
               setLab(true);
             }}
