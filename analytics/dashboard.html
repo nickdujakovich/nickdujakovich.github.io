@@ -405,6 +405,21 @@
         }
       }
     }
+    .refresh-row label,
+    .diagnostics {
+      font-size: 14px;
+      color: #cad7c4;
+    }
+    .refresh-row input {
+      accent-color: #bdff61;
+    }
+    .diagnostics summary {
+      cursor: pointer;
+      padding: 6px 0;
+    }
+    .diagnostics a {
+      color: #bdff61;
+    }
   </style>
   <header>
     <div>
@@ -422,7 +437,32 @@
       ><button id="refresh">Refresh ↻</button>
     </div>
   </header>
-  <p id="status" role="status"></p>
+  <div class="row refresh-row">
+    <p id="status" role="status"></p>
+    <label
+      ><input type="checkbox" id="auto" checked /> Refresh every 30
+      seconds</label
+    >
+  </div>
+  <details class="diagnostics">
+    <summary>Missing a visit?</summary>
+    <p>
+      Production tracks the published site. Visits to localhost:5190 appear
+      under Local preview. Do Not Track, Global Privacy Control, blocked
+      requests and older cached versions can prevent a visit from appearing.
+    </p>
+    <p>
+      For a new visit, open the
+      <a
+        id="check"
+        href="https://nickdujakovich.github.io/?diagnostics=1"
+        target="_blank"
+        rel="noreferrer"
+        >portfolio delivery check</a
+      >
+      and look at the bottom of Menu. Successful checks count as visits.
+    </p>
+  </details>
   <dl id="stats"></dl>
   <article>
     <h2>Visits per day</h2>
@@ -928,17 +968,32 @@
         );
     }
     let latest = 0;
-    async function render() {
+    async function render(background = false) {
+      if (background !== true) background = false;
+      el("check").href =
+        (el("source").value === "/production"
+          ? "https://nickdujakovich.github.io/"
+          : "http://localhost:5190/") + "?diagnostics=1";
+      if (
+        background &&
+        (document.hidden ||
+          !el("auto").checked ||
+          document.querySelector("details[open], #map :focus") ||
+          filter)
+      )
+        return;
       const request = ++latest;
-      filter = "";
-      events = [];
-      showVisits();
-      el("places").replaceChildren();
-      el("activity").replaceChildren();
-      showLinks();
-      el("status").textContent = "Loading counts…";
-      for (const id of ["stats", "dates", "grid", "chart"])
-        el(id).replaceChildren();
+      if (!background) {
+        filter = "";
+        events = [];
+        showVisits();
+        el("places").replaceChildren();
+        el("activity").replaceChildren();
+        showLinks();
+        el("status").textContent = "Loading counts…";
+        for (const id of ["stats", "dates", "grid", "chart"])
+          el(id).replaceChildren();
+      }
       const days = +el("days").value;
       el("range").textContent = "Last " + days + " days";
       const dates = Array.from({ length: days }, (_, i) =>
@@ -951,6 +1006,11 @@
         if (!res.ok) throw Error();
         const result = await res.json();
         if (request !== latest) return;
+        if (
+          background &&
+          (filter || document.querySelector("details[open], #map :focus"))
+        )
+          return;
         events = result.activity || [];
         showVisits();
         const rows = (result.totals || result).filter((r) =>
@@ -1111,5 +1171,9 @@
       el("source").onchange =
         render;
     render();
+    setInterval(() => render(true), 30000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) render(true);
+    });
   </script>
 </html>

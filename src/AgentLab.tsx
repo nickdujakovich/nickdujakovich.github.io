@@ -71,6 +71,7 @@ const initial = () => [3, 1, 0, 0];
 const pr = (i: number) => "!" + (1842 + i);
 export default function AgentLab(props: {
   active: boolean;
+  reduced: boolean;
   open: () => void;
   close: () => void;
   onRun?: () => void;
@@ -104,7 +105,7 @@ export default function AgentLab(props: {
     deadlines = [0, 3, 2, 5];
     choose(0);
     setPhases(initial());
-    pause(false);
+    pause(props.reduced);
     log([]);
     for (let i = issues.length - 1; i >= 0; i--) record(i, phases()[i]);
     props.onRun?.();
@@ -129,6 +130,9 @@ export default function AgentLab(props: {
     }
     if (innerWidth <= 920) detail.scrollIntoView({ block: "nearest" });
   }
+  createEffect(() => {
+    pause(props.reduced);
+  });
   let started = false;
   createEffect(() => {
     if (props.active && !started) {
@@ -185,8 +189,13 @@ export default function AgentLab(props: {
         <div class="cc-live">
           <small>
             <i />
-            Live simulation
+            {paused() ? "Paused" : "Simulation"}
           </small>
+          <Show when={working()}>
+            <button onClick={() => pause(!paused())}>
+              {paused() ? "Resume" : "Pause"}
+            </button>
+          </Show>
           <button onClick={() => inspect(chosen())}>Inspect fixes ↗</button>
         </div>
         <Queue />

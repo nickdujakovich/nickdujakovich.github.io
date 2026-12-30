@@ -1,5 +1,5 @@
 import AgentLab from "./AgentLab";
-import { visit, track } from "./metrics";
+import { visit, track, delivery } from "./metrics";
 import Storm from "./Storm";
 import { systems, layouts } from "./systems";
 import "./explore.css";
@@ -120,7 +120,18 @@ export default function App() {
   const centerOpacity = () =>
     exploring()
       ? 0
-      : Math.max(0, Math.min(1, (0.52 - Math.abs(position() - 3)) / 0.32));
+      : Math.max(
+          0,
+          Math.min(1, (0.52 - Math.abs(displayPosition() - 3)) / 0.32),
+        );
+  const [motionOff, reduce] = createSignal(
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false,
+  );
+  let updateMotion = (_off: boolean) => {};
+  function changeMotion(off: boolean) {
+    reduce(off);
+    updateMotion(off);
+  }
   const [open, setOpen] = createSignal(false);
   let leaveTimer = 0;
   function showMenu(value: boolean) {
@@ -133,8 +144,6 @@ export default function App() {
   const [started, setStarted] = createSignal(false);
   const range = () =>
     document.documentElement.scrollHeight - window.innerHeight;
-  const reduced = () =>
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   function go(n: number) {
     showMenu(false);
     if (!chapters[n]) return;
@@ -146,11 +155,12 @@ export default function App() {
     }
     window.scrollTo({
       top: (range() * n) / end,
-      behavior: reduced() ? "instant" : "smooth",
+      behavior: motionOff() ? "instant" : "smooth",
     });
   }
+  const displayPosition = () => (motionOff() ? index() : position());
   function textStyle(n: number) {
-    const offset = n - position();
+    const offset = n - displayPosition();
     const distance = Math.min(1, Math.max(0, (Math.abs(offset) - 0.2) / 0.6));
     const travel = distance * distance * (3 - 2 * distance);
     const fade = 1 - travel;
@@ -174,6 +184,13 @@ export default function App() {
     onCleanup(visit());
     const art = sculpture(canvas);
     inspect = art.inspect;
+    updateMotion = art.setReduced;
+    const preference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const followPreference = () => changeMotion(!!preference?.matches);
+    preference?.addEventListener("change", followPreference);
+    onCleanup(() =>
+      preference?.removeEventListener("change", followPreference),
+    );
     let frame = 0;
     function sync() {
       frame = 0;
@@ -181,12 +198,20 @@ export default function App() {
         end,
         Math.max(0, (scrollY * end) / (range() || 1)),
       );
-      const next = reduced() ? Math.round(target) : target;
-      seek(next);
-      set(Math.round(next));
-      if (Math.abs(next - index()) < 0.09 && index() > 0)
+      seek(target);
+      const active = Math.round(target);
+      if (active !== index()) {
+        const focused = document.activeElement?.closest(".story, .cc-stage");
+        set(active);
+        document.querySelector(".story")?.scrollTo?.(0, 0);
+        if (focused)
+          document
+            .querySelector<HTMLElement>("article:not([inert]) h1")
+            ?.focus({ preventScroll: true });
+      }
+      if (index() > 0)
         track(index() === end ? "finish" : "chapter-" + index(), true);
-      art.go(next);
+      art.go(target);
     }
     const events = new AbortController();
     const options = { passive: true, signal: events.signal };
@@ -216,6 +241,31 @@ export default function App() {
         return;
       }
       if (open() || e.altKey || e.ctrlKey || e.metaKey) return;
+      const story = document.querySelector<HTMLElement>(".story");
+      if (
+        story &&
+        getComputedStyle(story).overflowY === "auto" &&
+        story.scrollHeight > story.clientHeight
+      ) {
+        const direction = ["ArrowDown", "PageDown"].includes(e.key)
+          ? 1
+          : ["ArrowUp", "PageUp"].includes(e.key)
+            ? -1
+            : 0;
+        if (
+          (direction > 0 &&
+            story.scrollTop + story.clientHeight < story.scrollHeight - 1) ||
+          (direction < 0 && story.scrollTop > 0)
+        ) {
+          e.preventDefault();
+          story.scrollBy(
+            0,
+            direction *
+              (e.key.startsWith("Page") ? story.clientHeight * 0.85 : 40),
+          );
+          return;
+        }
+      }
       if (
         [
           "ArrowRight",
@@ -255,8 +305,19 @@ export default function App() {
         else if (url?.includes("linkedin.com")) track("linkedin");
         else if (url?.endsWith(".pdf")) track("resume");
       }}
-      classList={{ exploring: exploring() }}
+      classList={{ exploring: exploring(), "motion-off": motionOff() }}
     >
+      <button
+        class="skip-story"
+        inert={exploring()}
+        onClick={() =>
+          document
+            .querySelector<HTMLElement>("article:not([inert]) h1")
+            ?.focus({ preventScroll: true })
+        }
+      >
+        Skip to current chapter
+      </button>
       <header inert={exploring()}>
         <button aria-label="Introduction" class="logo" onClick={() => go(0)}>
           <svg width="58" height="34" viewBox="0 0 58 34" fill="currentColor">
@@ -282,7 +343,10 @@ export default function App() {
             if (e.pointerType === "mouse") showMenu(true);
           }}
           onPointerLeave={(e) => {
-            if (e.pointerType === "mouse")
+            if (
+              e.pointerType === "mouse" &&
+              !menu.contains(document.activeElement)
+            )
               leaveTimer = window.setTimeout(() => showMenu(false), 200);
           }}
           onFocusOut={(e) => {
@@ -293,7 +357,7 @@ export default function App() {
             ref={trigger}
             class="menu"
             aria-expanded={open()}
-            aria-controls="portfolio-menu"
+            aria-controls={open() ? "portfolio-menu" : undefined}
             onClick={() => showMenu(!open())}
           >
             Menu <span />
@@ -319,6 +383,15 @@ export default function App() {
                     Résumé <Arrow angle={-45} />
                   </a>
                 </div>
+                <button
+                  class="motion-toggle"
+                  role="switch"
+                  aria-checked={motionOff()}
+                  onClick={() => changeMotion(!motionOff())}
+                >
+                  Reduce motion{" "}
+                  <span aria-hidden="true">{motionOff() ? "On" : "Off"}</span>
+                </button>
                 <button class="job-link" onClick={() => launch("match")}>
                   Match a job description <Arrow angle={-45} />
                 </button>
@@ -336,12 +409,13 @@ export default function App() {
                     </button>
                   )}
                 </For>
-                <p class="privacy-note">
-                  This site records approximate city and region, referral
-                  categories, link codes, interactions, active time and scroll
-                  depth for seven days. Enable Do Not Track or Global Privacy
-                  Control to opt out.
-                </p>
+                <Show
+                  when={new URLSearchParams(location.search).get("diagnostics") === "1"}
+                >
+                  <p role="status" class="delivery">
+                    {delivery()}
+                  </p>
+                </Show>
               </div>
             </div>
           </Show>
@@ -361,7 +435,7 @@ export default function App() {
                   <i />
                   {chapter[1]}
                 </small>
-                <h1 classList={{ compact: n() > 0 && n() < 6 }}>
+                <h1 tabindex="-1" classList={{ compact: n() > 0 && n() < 6 }}>
                   {chapter[2]}
                   <em>.</em>
                 </h1>
@@ -469,6 +543,7 @@ export default function App() {
         >
           <AgentLab
             active={centerOpacity() >= 0.8}
+            reduced={motionOff()}
             open={() => {
               track("agent-open");
               setLab(true);
@@ -512,7 +587,7 @@ export default function App() {
         <strong>
           {num(index())} <span>/ 07</span>
         </strong>
-        <nav>
+        <nav aria-label="Journey chapters">
           <For each={chapters}>
             {(c, n) => (
               <button
@@ -528,7 +603,10 @@ export default function App() {
             )}
           </For>
         </nav>
-        <label aria-live="polite">{current()[0]}</label>
+        <label aria-hidden="true">{current()[0]}</label>
+        <span class="sr-only" role="status" aria-atomic="true">
+          Chapter {index() + 1} of 7, {current()[0]}
+        </span>
         <div class="scroll-cue" aria-hidden="true">
           <i class="mouse" />
           <span>Scroll to explore</span>

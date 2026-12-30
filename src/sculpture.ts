@@ -95,9 +95,14 @@ function shape(n: number, k: number, count: number) {
 }
 export function sculpture(canvas: HTMLCanvasElement) {
   if (!window.CanvasRenderingContext2D)
-    return { inspect: (_n: number) => {}, go: () => {}, dispose: () => {} };
+    return {
+      setReduced: (_off: boolean) => {},
+      inspect: (_n: number) => {},
+      go: () => {},
+      dispose: () => {},
+    };
   const ctx = canvas.getContext("2d")!;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Cache each cloud so reversing the scroll retraces the same paths.
   const base = lettering();
   const clouds = new Map<number, Vector3[]>([
@@ -160,19 +165,19 @@ export function sculpture(canvas: HTMLCanvasElement) {
     const goal = selected < 0 ? 0 : 1;
     const step = Math.min(50, now - lastTime) / 850;
     lastTime = now;
-    morph = reduced.matches
+    morph = reduced
       ? goal
       : Math.max(0, Math.min(1, morph + (goal ? step : -step)));
     const blend = morph * morph * (3 - 2 * morph);
     const unit = Math.min(canvas.width, canvas.height);
-    const angle = tau * blend + (reduced.matches ? 0 : now * 0.00048);
+    const angle = tau * blend + (reduced ? 0 : now * 0.00048);
     const cos = Math.cos(angle),
       sin = Math.sin(angle);
-    const t = reduced.matches ? 0 : now / 1000;
-    rx = reduced.matches ? 0 : rx + (x - rx) * 0.06;
-    ry = reduced.matches ? 0 : ry + (y - ry) * 0.06;
-    const chapter = Math.floor(position);
-    const local = position - chapter;
+    const t = reduced ? 0 : now / 1000;
+    rx = reduced ? 0 : rx + (x - rx) * 0.06;
+    ry = reduced ? 0 : ry + (y - ry) * 0.06;
+    const chapter = reduced ? Math.round(position) : Math.floor(position);
+    const local = reduced ? 0 : position - chapter;
     const from = cloud(chapter);
     const target = local ? cloud(chapter + 1) : from;
 
@@ -255,7 +260,7 @@ export function sculpture(canvas: HTMLCanvasElement) {
   let dirty = true;
   function animate(now: number) {
     frame = 0;
-    if (document.hidden || reduced.matches) return;
+    if (document.hidden || reduced) return;
     const inMotion =
       dirty ||
       Math.abs(x - rx) + Math.abs(y - ry) > 0.01 ||
@@ -274,7 +279,7 @@ export function sculpture(canvas: HTMLCanvasElement) {
     cancelAnimationFrame(frame);
     frame = 0;
     if (document.hidden) return;
-    if (reduced.matches) render();
+    if (reduced) render();
     else frame = requestAnimationFrame(animate);
   }
   function pointer(e: PointerEvent) {
@@ -285,24 +290,30 @@ export function sculpture(canvas: HTMLCanvasElement) {
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   resize();
-  reduced.addEventListener("change", updateMotion);
+
   document.addEventListener("visibilitychange", updateMotion);
   updateMotion();
   return {
+    setReduced(off: boolean) {
+      reduced = off;
+      updateMotion();
+    },
     inspect(n: number, id?: number) {
       if (id !== undefined) layout = layouts[id];
       selected = n;
-      if (reduced.matches) render();
+      if (reduced) render();
     },
     go(n: number) {
       if (n === position) return;
+      const sameChapter = Math.round(n) === Math.round(position);
       position = n;
+      if (reduced && sameChapter) return;
       dirty = true;
-      if (reduced.matches) render();
+      if (reduced) render();
     },
     dispose() {
       observer.disconnect();
-      reduced.removeEventListener("change", updateMotion);
+
       document.removeEventListener("visibilitychange", updateMotion);
       cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", pointer);

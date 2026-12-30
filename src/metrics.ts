@@ -1,3 +1,13 @@
+import { createSignal } from "solid-js";
+const [delivery, reportDelivery] = createSignal("Checking visit delivery…");
+export { delivery };
+function optedOut() {
+  return (
+    navigator.doNotTrack === "1" ||
+    !!(navigator as Navigator & { globalPrivacyControl?: boolean })
+      .globalPrivacyControl
+  );
+}
 const endpoint = import.meta.env.DEV
   ? "http://localhost:5191/event"
   : "https://nd-portfolio-insights.nikolasdujakovich.workers.dev/event";
@@ -15,34 +25,60 @@ function source() {
 }
 const seen = new Set<string>();
 export function track(event: string, once = false) {
-  if (
-    !endpoint ||
-    import.meta.env.MODE === "test" ||
-    navigator.doNotTrack === "1" ||
-    (navigator as Navigator & { globalPrivacyControl?: boolean })
-      .globalPrivacyControl ||
-    (once && seen.has(event))
-  )
+  if (import.meta.env.MODE === "test" || (once && seen.has(event))) return;
+  if (optedOut()) {
+    reportDelivery("Analytics disabled by this browser’s privacy settings.");
     return;
+  }
   if (once) seen.add(event);
   if (!id)
     id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (v) =>
       v.toString(16).padStart(2, "0"),
     ).join("");
   const tag = new URLSearchParams(location.search).get("via") || "";
-  void fetch(endpoint, {
-    method: "POST",
-    body: [
-      event,
-      id,
-      ++sequence,
-      source(),
-      /^[a-f0-9]{16}$/.test(tag) ? tag : "",
-    ].join("|"),
-    credentials: "omit",
-    referrerPolicy: "no-referrer",
-    keepalive: true,
-  }).catch(() => {});
+  const body = [
+    event,
+    id,
+    ++sequence,
+    source(),
+    /^[a-f0-9]{16}$/.test(tag) ? tag : "",
+  ].join("|");
+  void deliver(body, event === "visit");
+}
+// Keep the original visit ID and sequence when retrying. Both stores deduplicate them.
+async function deliver(body: string, first: boolean) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (optedOut()) return;
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        body,
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        keepalive: true,
+      });
+      if (response.ok) {
+        if (first)
+          reportDelivery(
+            import.meta.env.DEV
+              ? "Visit recorded in Local preview."
+              : "Visit recorded in Production.",
+          );
+        return;
+      }
+      if (response.status < 500 && response.status !== 429) break;
+    } catch {
+      // A dropped connection can occur while a mobile browser resumes.
+    }
+    if (attempt < 2)
+      await new Promise((resolve) =>
+        setTimeout(resolve, attempt === 0 ? 1500 : 5000),
+      );
+  }
+  if (first)
+    reportDelivery(
+      "Visit unconfirmed. The network or a browser extension may have blocked analytics.",
+    );
 }
 export function visit() {
   const role = new URLSearchParams(location.search).get("role") || "";
