@@ -1,3 +1,6 @@
+import Storm from "./Storm";
+import { systems, layouts } from "./systems";
+import "./explore.css";
 import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
 
 import { sculpture } from "./sculpture";
@@ -75,6 +78,27 @@ export default function App() {
   let canvas!: HTMLCanvasElement,
     menu!: HTMLDivElement,
     trigger!: HTMLButtonElement;
+  const [exploring, explore] = createSignal(false),
+    [node, select] = createSignal(0),
+    [storm, simulate] = createSignal(false);
+  const study = () => systems[index() - 1];
+  let inspect: (n: number, layout?: number) => void = () => {};
+  let original: HTMLButtonElement, back!: HTMLButtonElement;
+  function enter(button: HTMLButtonElement) {
+    original = button;
+    cancelSnap();
+    if (range() > 0)
+      window.scrollTo({ top: (range() * index()) / end, behavior: "instant" });
+    select(0);
+    explore(true);
+    inspect(0, index() - 1);
+    back.focus({ preventScroll: true });
+  }
+  function exit() {
+    inspect(-1);
+    explore(false);
+    original.focus({ preventScroll: true });
+  }
   const [open, setOpen] = createSignal(false);
   let leaveTimer = 0;
   function showMenu(value: boolean) {
@@ -126,6 +150,7 @@ export default function App() {
     tick();
     const timer = setInterval(tick, 15000);
     const art = sculpture(canvas);
+    inspect = art.inspect;
     let frame = 0,
       last = 0;
     function sync(now: number) {
@@ -156,7 +181,7 @@ export default function App() {
     };
     function settle() {
       const step = range() / end;
-      if (step <= 0 || touching) return;
+      if (exploring() || step <= 0 || touching) return;
       const start = scrollY;
       const distance = Math.round(start / step) * step - start;
       if (Math.abs(distance) < 1) return;
@@ -214,6 +239,10 @@ export default function App() {
     window.addEventListener("scroll", scroll, { passive: true });
     window.addEventListener("resize", scroll);
     function key(e: KeyboardEvent) {
+      if (exploring()) {
+        if (!storm() && e.key === "Escape") exit();
+        return;
+      }
       if (open() && e.key === "Escape") {
         showMenu(false);
         trigger.focus();
@@ -253,8 +282,8 @@ export default function App() {
     });
   });
   return (
-    <main>
-      <header>
+    <main classList={{ exploring: exploring() }}>
+      <header inert={exploring()}>
         <button aria-label="Introduction" class="logo" onClick={() => go(0)}>
           <svg width="58" height="34" viewBox="0 0 58 34" fill="currentColor">
             <path
@@ -330,7 +359,7 @@ export default function App() {
         </div>
       </header>
       <section>
-        <div class="story">
+        <div class="story" inert={exploring()}>
           <For each={chapters}>
             {(chapter, n) => (
               <article
@@ -349,6 +378,12 @@ export default function App() {
                 <p>{chapter[3]}</p>
                 <Show when={chapter[4]}>
                   <aside>{chapter[4]}</aside>
+                  <button
+                    class="inspect"
+                    onClick={(e) => enter(e.currentTarget)}
+                  >
+                    Explore the system <Arrow angle={-45} />
+                  </button>
                 </Show>
                 <Show when={n() === 6}>
                   <div class="links">
@@ -368,11 +403,64 @@ export default function App() {
             )}
           </For>
         </div>{" "}
-        <figure aria-hidden="true">
-          <canvas ref={canvas} />
+        <Show when={exploring()}>
+          <div class="case">
+            <button ref={back} class="back" onClick={exit}>
+              <Arrow angle={180} /> Back to journey
+            </button>
+            <small>Case study / {chapters[index()][0]}</small>
+            <h2>{study().title}</h2>
+            <p>{study().problem}</p>{" "}
+            <Show when={index() === 5}>
+              <button class="pill" onClick={() => simulate(true)}>
+                Simulate a hailstorm <Arrow angle={-45} />
+              </button>
+            </Show>
+            <div class="detail" aria-live="polite">
+              <small>
+                0{node() + 1} / {study().nodes[node()][0]}
+              </small>
+              <h3>{study().nodes[node()][1]}</h3>
+              <p>{study().nodes[node()][2]}</p>
+            </div>
+            <p class="result">{study().result}</p>
+          </div>
+        </Show>
+        <figure>
+          <canvas ref={canvas} aria-hidden="true" />
+          <Show when={exploring()}>
+            <For each={study().nodes}>
+              {(part, i) => (
+                <button
+                  class="point"
+                  aria-pressed={node() === i()}
+                  style={{
+                    left: layouts[index() - 1].points[i()][0] * 100 + "%",
+                    top: layouts[index() - 1].points[i()][1] * 100 + "%",
+                  }}
+                  onClick={() => {
+                    select(i());
+                    inspect(i());
+                  }}
+                >
+                  <span>
+                    0{i() + 1} / {part[0]}
+                  </span>
+                </button>
+              )}
+            </For>
+          </Show>
         </figure>
       </section>
-      <footer classList={{ started: started() }}>
+      <Show when={storm()}>
+        <Storm close={() => simulate(false)} />
+      </Show>
+      <Show when={exploring()}>
+        <div class="guide">
+          Illustrative architecture · Select a node to inspect
+        </div>
+      </Show>
+      <footer inert={exploring()} classList={{ started: started() }}>
         <strong>
           {num(index())} <span>/ 07</span>
         </strong>

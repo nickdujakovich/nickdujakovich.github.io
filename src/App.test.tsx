@@ -18,3 +18,14 @@ test("journey supports keyboard navigation, boundaries and contact", () => {
     screen.getByLabelText("Previous chapter").hasAttribute("disabled"),
   ).toBe(true);
 });
+
+test("inspect a service and return to the same chapter", () => {
+  render(() => <App />);
+  fireEvent.click(screen.getByLabelText("AmeriSave"));
+  fireEvent.click(screen.getByRole("button", { name: "Explore the system" }));
+  fireEvent.click(screen.getByText("04 / Observability"));
+  expect(screen.getByText("Trace a slow request")).toBeTruthy();
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(screen.queryByText("Trace a slow request")).toBeNull();
+  expect(screen.getByRole("heading").textContent).toContain("33,000+");
+});

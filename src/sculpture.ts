@@ -1,3 +1,4 @@
+import { layouts } from "./systems";
 import { Vector3, Matrix4 } from "three";
 
 const tau = Math.PI * 2;
@@ -93,7 +94,7 @@ function shape(n: number, k: number, count: number) {
 }
 export function sculpture(canvas: HTMLCanvasElement) {
   if (!window.CanvasRenderingContext2D)
-    return { go: () => {}, dispose: () => {} };
+    return { inspect: (_n: number) => {}, go: () => {}, dispose: () => {} };
   const ctx = canvas.getContext("2d")!;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   // Cache each cloud so reversing the scroll retraces the same paths.
@@ -122,6 +123,24 @@ export function sculpture(canvas: HTMLCanvasElement) {
     ry = 0,
     frame = 0,
     scale = 1;
+  let selected = -1,
+    morph = 0,
+    lastTime = 0;
+  let layout = layouts[0];
+  const graph = base.map((_, k) => {
+    const node = k % 4;
+    const u = Math.random(),
+      a = tau * u,
+      h = Math.random() * 2 - 1,
+      radius = Math.sqrt(1 - h * h);
+    return {
+      node,
+      u,
+      vx: radius * Math.cos(a),
+      vy: h,
+      vz: radius * Math.sin(a),
+    };
+  });
   function resize() {
     const ratio = Math.min(devicePixelRatio, 2);
     canvas.width = canvas.clientWidth * ratio;
@@ -130,6 +149,18 @@ export function sculpture(canvas: HTMLCanvasElement) {
     render();
   }
   function render() {
+    const now = performance.now();
+    const goal = selected < 0 ? 0 : 1;
+    const step = Math.min(50, now - lastTime) / 850;
+    lastTime = now;
+    morph = reduced.matches
+      ? goal
+      : Math.max(0, Math.min(1, morph + (goal ? step : -step)));
+    const blend = morph * morph * (3 - 2 * morph);
+    const unit = Math.min(canvas.width, canvas.height);
+    const angle = tau * blend + now * 0.00048;
+    const cos = Math.cos(angle),
+      sin = Math.sin(angle);
     const t = reduced.matches ? 0 : performance.now() / 1000;
     rx += (x - rx) * 0.06;
     ry += (y - ry) * 0.06;
@@ -183,12 +214,31 @@ export function sculpture(canvas: HTMLCanvasElement) {
             );
       ctx.fillStyle = k % 130 < 10 ? "#efffd0" : "#b1ff42";
       ctx.globalAlpha = intensity;
-      ctx.fillRect(
-        canvas.width / 2 + v.x * zoom * scale,
-        canvas.height / 2 + v.y * zoom * scale,
-        size,
-        size,
-      );
+      let px = canvas.width / 2 + v.x * zoom * scale,
+        py = canvas.height / 2 + v.y * zoom * scale;
+      if (blend && k >= 0) {
+        const g = graph[k],
+          active = g.node === selected;
+        const parent = layout.parents[g.node];
+        const line = k % 5 === 0 && parent >= 0;
+        const point = layout.points[g.node];
+        const origin = line ? layout.points[parent] : point;
+        const radius = line ? unit * 0.003 : unit * 0.053;
+        const gx =
+          canvas.width * (origin[0] + (point[0] - origin[0]) * g.u) +
+          radius * (g.vx * cos + g.vz * sin);
+        const gy =
+          canvas.height * (origin[1] + (point[1] - origin[1]) * g.u) +
+          radius * g.vy;
+        px += (gx - px) * blend;
+        py += (gy - py) * blend;
+        const pulse = line && (g.u - t * 0.45 + 100000) % 1 < 0.09;
+        ctx.globalAlpha =
+          intensity * (1 - blend) +
+          blend * (pulse ? 0.9 : line ? 0.07 : active ? 0.22 : 0.07);
+        ctx.fillStyle = active || pulse ? "#baff5b" : "#809b70";
+      }
+      ctx.fillRect(px, py, size, size);
     }
   }
   function animate() {
@@ -205,6 +255,11 @@ export function sculpture(canvas: HTMLCanvasElement) {
   resize();
   animate();
   return {
+    inspect(n: number, id?: number) {
+      if (id !== undefined) layout = layouts[id];
+      selected = n;
+      if (reduced.matches) render();
+    },
     go(n: number) {
       position = n;
       if (reduced.matches) render();
