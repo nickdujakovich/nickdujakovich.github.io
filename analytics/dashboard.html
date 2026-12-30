@@ -195,6 +195,216 @@
         display: block;
       }
     }
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background:
+        radial-gradient(ellipse 70% 25% at 15% 0, #162315, transparent), #090d0b;
+      padding: 42px 0;
+      max-width: 1220px;
+    }
+    button:hover,
+    button:focus-visible {
+      color: #bdff61;
+      border-color: #89a471;
+    }
+    article,
+    dl div {
+      background: linear-gradient(122deg, #151c16, #101512);
+      border-color: #283328;
+    }
+    dl div:first-child {
+      background: #bdff61;
+      color: #10160c;
+    }
+    dl div:first-child dt {
+      color: inherit;
+    }
+    dd {
+      font-weight: 550;
+      line-height: 1.2;
+    }
+    .sectionbar,
+    .map-head,
+    .toggle,
+    .reading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .sectionbar {
+      margin: 35px 0 15px;
+    }
+    .sectionbar h2 {
+      font-size: clamp(24px, 3vw, 34px);
+      margin: 4px 0;
+    }
+    h3 {
+      font-size: 17px;
+      margin: 0;
+      letter-spacing: -0.035em;
+    }
+    .toggle {
+      padding: 4px;
+      background: #141914;
+      border: 1px solid #2b3429;
+      border-radius: 30px;
+      gap: 4px;
+    }
+    .toggle button {
+      background: none;
+      border: 0;
+      font-size: 13px;
+      color: #a9b8a5;
+      padding: 8px 15px;
+    }
+    .toggle button[aria-pressed="true"] {
+      background: #dcedd5;
+      color: #122010;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 15px;
+    }
+    .bottom {
+      grid-template-columns: 1fr 1fr;
+      margin-top: 15px;
+    }
+    .map {
+      background:
+        radial-gradient(#afdda410 0.9px, transparent 1px) 0 0 / 11px 11px,
+        #101512;
+    }
+    #map {
+      display: block;
+      width: 100%;
+      margin: 12px auto;
+    }
+    #map path {
+      stroke: #0e1710;
+      stroke-width: 0.9;
+      transition: fill 0.2s;
+    }
+    #map path[role="button"] {
+      cursor: pointer;
+      outline: none;
+    }
+    #map path[role="button"]:is(:hover, :focus-visible),
+    #map path[aria-pressed="true"] {
+      stroke: #eefde7;
+      stroke-width: 2;
+      fill: #c0ff68;
+    }
+    #map circle {
+      pointer-events: none;
+      fill: #dcff9d;
+      stroke: #192616;
+      stroke-width: 1.6;
+    }
+    #reset-map {
+      font-size: 12px;
+      padding: 6px 10px;
+    }
+    #places {
+      margin: 0;
+      gap: 6px;
+    }
+    #places span {
+      font-size: 12px;
+    }
+    .reading strong {
+      display: block;
+      font-size: clamp(24px, 3vw, 33px);
+      letter-spacing: -0.045em;
+      margin-top: 6px;
+    }
+    .reading small {
+      font-size: 11px;
+    }
+    #sample,
+    #mapnote {
+      font-size: 13px;
+    }
+    .bar {
+      display: grid;
+      grid-template-columns: minmax(110px, 1fr) 1fr auto;
+      align-items: center;
+      gap: 12px;
+      margin: 15px 0 0;
+      font-size: 13px;
+      color: #d8e0d5;
+    }
+    .bar b {
+      font-size: 13px;
+      min-width: 42px;
+      text-align: right;
+    }
+    .bar i {
+      background: #30392e;
+      display: block;
+      height: 5px;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .bar i span {
+      display: block;
+      height: 100%;
+      background: #b7f778;
+      border-radius: 3px;
+    }
+    #chart i {
+      background: linear-gradient(#baff64, #71a742);
+    }
+    #chart {
+      height: 78px;
+    }
+    #activity summary strong {
+      font-weight: 550;
+    }
+    #grid article {
+      max-height: 390px;
+      overflow: auto;
+    }
+    @media (max-width: 840px) {
+      .split {
+        grid-template-columns: 1fr;
+      }
+      .tools {
+        margin-top: 8px;
+      }
+    }
+    @media (max-width: 440px) {
+      .reading small {
+        font-size: 10px;
+      }
+      .reading {
+        gap: 6px;
+      }
+      .bar {
+        gap: 6px;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      #map .recent {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: ripple 1.5s ease-out 3;
+      }
+      @keyframes ripple {
+        from {
+          transform: scale(2.2);
+          opacity: 0.2;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+    }
   </style>
   <header>
     <div>
@@ -219,6 +429,55 @@
     <div id="chart"></div>
     <div class="row" id="dates"></div>
   </article>
+  <div class="sectionbar">
+    <div>
+      <small>Last seven days</small>
+      <h2>Visitor engagement</h2>
+    </div>
+    <div class="toggle">
+      <button id="world" aria-pressed="true">World</button
+      ><button id="us" aria-pressed="false">United States</button>
+    </div>
+  </div>
+  <div class="split">
+    <article class="map">
+      <div class="map-head">
+        <h3>Where visits came from</h3>
+        <button id="reset-map" hidden>Clear filter ×</button>
+      </div>
+      <svg
+        viewBox="0 0 958 530"
+        role="group"
+        aria-label="Visits by region"
+        id="map"
+      ></svg>
+      <p id="mapnote" aria-live="polite"></p>
+      <div id="places"></div>
+    </article>
+    <article>
+      <div class="reading">
+        <div>
+          <small>Avg. active time</small><strong id="duration">—</strong>
+        </div>
+        <div><small>Avg. depth</small><strong id="depth">—</strong></div>
+      </div>
+      <p id="sample"></p>
+      <h3>Total time by chapter</h3>
+      <div id="times"></div>
+    </article>
+  </div>
+  <div class="split bottom">
+    <article>
+      <h3>Journey funnel</h3>
+      <p>Page loads that completed each step in order.</p>
+      <div id="funnel"></div>
+    </article>
+    <article>
+      <h3>Referral sources</h3>
+      <p>Based on available referrer information.</p>
+      <div id="sources"></div>
+    </article>
+  </div>
   <article class="visits">
     <h2>Recent visits</h2>
     <p>
@@ -244,9 +503,13 @@
       </p>
       <div id="links"></div>
     </details>
-    <div id="places"></div>
+
     <div id="activity"></div>
   </article>
+  <div class="sectionbar">
+    <h2>Interaction totals</h2>
+    <small id="range"></small>
+  </div>
   <div class="grid" id="grid"></div>
   <p>
     Visits count page loads. Chapter views and journeys reaching Contact count
@@ -354,7 +617,215 @@
           "agent-approved": "Approved simulated fix",
           "agent-run": "Ran workflow",
           "agent-open": "Opened command center",
+          "ask-open": "Opened Ask Nick",
+          "ask-question": "Asked a question",
+          "match-open": "Opened job matching",
+          "match-analyze": "Compared a job description",
+          "overview-open": "Opened recruiter overview",
+          "incident-open": "Opened incident simulator",
         }[event] || event.replaceAll("-", " ")
+      );
+    }
+    const referrers = {
+      direct: "Direct or unknown",
+      linkedin: "LinkedIn",
+      github: "GitHub",
+      external: "External site",
+      search: "Search",
+    };
+    const snapshot = (row) => row.seq === 0;
+    const readSnapshot = (row) => {
+      const [depth, ...seconds] = row.event.slice(8).split(",");
+      return {
+        depth: Number(depth),
+        times: seconds.map((s) => parseInt(s, 36)),
+      };
+    };
+    const duration = (seconds) =>
+      seconds < 60
+        ? seconds + "s"
+        : Math.floor(seconds / 60) + "m " + (seconds % 60) + "s";
+    let atlas = {},
+      scope = "world",
+      filter = "",
+      groups = [];
+    fetch("/atlas.json")
+      .then((response) => response.json())
+      .then((data) => {
+        atlas = data;
+        showVisits();
+      })
+      .catch(() => {
+        el("mapnote").textContent = "Map unavailable.";
+      });
+    for (const id of ["world", "us"])
+      el(id).onclick = () => {
+        scope = id;
+        filter = "";
+        for (const option of ["world", "us"])
+          el(option).setAttribute("aria-pressed", String(option === scope));
+        showVisits();
+      };
+    el("reset-map").onclick = () => {
+      filter = "";
+      showVisits();
+    };
+    function region(place) {
+      if (!place) return "";
+      const parts = place.split(", ");
+      const country = parts.at(-1);
+      if (scope === "world") return country;
+      return country === "US" ? parts.at(-2) || "" : "";
+    }
+    function mapTraffic() {
+      const svg = el("map");
+      svg.replaceChildren();
+      const counts = new Map();
+      for (const group of groups) {
+        const code = region(group.place);
+        if (code) counts.set(code, (counts.get(code) || 0) + 1);
+      }
+      const shapes = atlas[scope] || [];
+      let matched = 0;
+      const markers = [];
+      const peak = Math.max(1, ...counts.values());
+      const shape = (type, attrs) => {
+        const child = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          type,
+        );
+        for (const [key, value] of Object.entries(attrs))
+          child.setAttribute(key, value);
+        return child;
+      };
+      for (const [code, name, d, x, y] of shapes) {
+        const n = counts.get(code) || 0;
+        const path = shape("path", {
+          d,
+          fill: n
+            ? "hsl(90 44% " + (28 + 30 * Math.sqrt(n / peak)) + "%)"
+            : "#2b3a30",
+        });
+        svg.append(path);
+        if (!n) continue;
+        matched += n;
+        const text = name + " · " + n + (n === 1 ? " visit" : " visits");
+        const tip = shape("title", {});
+        tip.textContent = text;
+        path.append(tip);
+        path.setAttribute("role", "button");
+        path.setAttribute("aria-label", text);
+        path.setAttribute("aria-pressed", String(code === filter));
+        path.setAttribute("tabindex", "0");
+        path.onclick = () => {
+          filter = filter === code ? "" : code;
+          showVisits();
+          svg
+            .querySelector('[aria-label="' + text + '"]')
+            ?.focus({ preventScroll: true });
+        };
+        path.onkeydown = (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            path.onclick();
+          }
+        };
+        const active = groups.some(
+          (group) =>
+            region(group.place) === code &&
+            group.updated > Date.now() / 1000 - 300,
+        );
+        markers.push(
+          shape("circle", {
+            cx: x,
+            cy: y,
+            r: 4 + 4 * Math.sqrt(n / peak),
+            class: active ? "recent" : "",
+          }),
+        );
+      }
+      svg.append(...markers);
+      el("reset-map").hidden = !filter;
+      el("mapnote").textContent = filter
+        ? "Filtered to " +
+          (shapes.find((row) => row[0] === filter)?.[1] || filter) +
+          " · Applies to the seven-day panels and visit list."
+        : matched
+          ? matched +
+            " of " +
+            groups.length +
+            " visits mapped. Select a highlighted region to filter."
+          : "No mapped " +
+            (scope === "us" ? "US " : "") +
+            "visits in the last seven days.";
+    }
+    function bars(id, labels, values, format = String) {
+      const container = el(id);
+      container.replaceChildren();
+      const max = Math.max(...values, 1);
+      labels.forEach((label, i) => {
+        const row = add(container, "div", "");
+        row.className = "bar";
+        add(row, "span", label);
+        add(add(row, "i", ""), "span", "").style.width =
+          (100 * values[i]) / max + "%";
+        add(row, "b", format(values[i]));
+      });
+    }
+    function engagement(visits) {
+      const measured = visits.map((v) => v.metrics).filter(Boolean);
+      const chapterTimes = chapters.map((_, i) =>
+        measured.reduce((n, r) => n + r.times[i], 0),
+      );
+      const sum = chapterTimes.reduce((a, b) => a + b, 0);
+      el("duration").textContent = measured.length
+        ? duration(Math.round(sum / measured.length))
+        : "—";
+      el("depth").textContent = measured.length
+        ? Math.round(
+            measured.reduce((n, r) => n + r.depth, 0) / measured.length,
+          ) + "%"
+        : "—";
+      el("sample").textContent =
+        measured.length +
+        " of " +
+        visits.length +
+        " visits reported time and depth. Hidden tabs and idle time after 30 seconds are excluded.";
+      bars("times", chapters, chapterTimes, (n) =>
+        measured.length ? duration(n) : "—",
+      );
+      const steps = [
+        /^visit$/,
+        /^(chapter-[1-5]|case-[1-5]|agent-open|incident-open)$/,
+        /^(case-[1-5]|agent-open|incident-open)$/,
+        /^(linkedin|resume|contact)$/,
+      ];
+      const counts = steps.map(() => 0);
+      for (const v of visits) {
+        let level = 0;
+        for (const action of v.actions) {
+          if (steps[level]?.test(action.event)) {
+            counts[level++]++;
+            if (level === 2 && steps[2].test(action.event)) counts[level++]++;
+          }
+        }
+      }
+      bars(
+        "funnel",
+        [
+          "Opened site",
+          "Viewed project",
+          "Explored details",
+          "Clicked contact or résumé",
+        ],
+        counts,
+      );
+      bars(
+        "sources",
+        Object.values(referrers),
+        Object.keys(referrers).map(
+          (source) => visits.filter((v) => v.source === source).length,
+        ),
       );
     }
     function showVisits() {
@@ -365,11 +836,31 @@
         if (!visits.has(item.visit)) visits.set(item.visit, []);
         visits.get(item.visit).push(item);
       }
+      groups = [...visits]
+        .map(([id, entries]) => {
+          const observation = entries.find(snapshot);
+          return {
+            id,
+            actions: entries
+              .filter((row) => !snapshot(row))
+              .sort((a, b) => a.seq - b.seq),
+            metrics: observation ? readSnapshot(observation) : null,
+            place: entries.find((e) => e.place)?.place,
+            source: entries[0].source,
+            updated: Math.max(...entries.map((e) => e.at)),
+          };
+        })
+        .filter((v) => v.actions.length);
+      mapTraffic();
+      const visible = groups.filter(
+        (group) => !filter || region(group.place) === filter,
+      );
+      engagement(visible);
       const places = new Map();
       el("places").replaceChildren();
-      if (!visits.size) add(list, "p", "No recent activity for this source.");
-      for (const [id, actions] of visits) {
-        actions.sort((a, b) => a.seq - b.seq);
+      if (!visible.length)
+        add(list, "p", "No recent activity for this source.");
+      for (const { id, actions, metrics, place } of visible) {
         const first = actions[0];
         const title =
           labels[first.tag] ||
@@ -384,7 +875,7 @@
               }[first.source]);
         const detail = add(list, "details", "");
         const summary = add(detail, "summary", "");
-        const place = actions.find((action) => action.place)?.place;
+
         if (place) places.set(place, (places.get(place) || 0) + 1);
         add(
           summary,
@@ -403,7 +894,20 @@
               .replace("T", " ") +
             " UTC",
         );
-        add(summary, "b", actions.length + " events");
+        add(
+          summary,
+          "b",
+          actions.length + (actions.length === 1 ? " event" : " events"),
+        );
+        if (metrics)
+          add(
+            detail,
+            "p",
+            duration(metrics.times.reduce((a, b) => a + b, 0)) +
+              " active · " +
+              metrics.depth +
+              "% maximum scroll depth",
+          );
         for (const entry of actions) {
           const row = add(detail, "div", "");
           add(
@@ -426,7 +930,9 @@
     let latest = 0;
     async function render() {
       const request = ++latest;
+      filter = "";
       events = [];
+      showVisits();
       el("places").replaceChildren();
       el("activity").replaceChildren();
       showLinks();
@@ -434,6 +940,7 @@
       for (const id of ["stats", "dates", "grid", "chart"])
         el(id).replaceChildren();
       const days = +el("days").value;
+      el("range").textContent = "Last " + days + " days";
       const dates = Array.from({ length: days }, (_, i) =>
         new Date(Date.now() - (days - 1 - i) * 86400000)
           .toISOString()
@@ -526,7 +1033,38 @@
             "</article>"
           );
         }
+        const topNodes = nodes
+          .flatMap((items, chapter) =>
+            items.map((name, index) => ({
+              key: "node-" + chapter + "-" + index,
+              label: chapters[chapter] + " · " + name,
+            })),
+          )
+          .sort((a, b) => count(b.key) - count(a.key))
+          .slice(0, 5);
         el("grid").innerHTML =
+          panel(
+            "Most inspected nodes",
+            topNodes.map((node) => node.label),
+            topNodes.map((node) => node.key),
+          ) +
+          panel(
+            "Feature opens",
+            [
+              "Recruiter overview",
+              "Incident simulator",
+              "Command center",
+              "Assistant",
+              "Job matcher",
+            ],
+            [
+              "overview-open",
+              "incident-open",
+              "agent-open",
+              "ask-open",
+              "match-open",
+            ],
+          ) +
           panel(
             "Chapter views",
             projects,
@@ -540,13 +1078,21 @@
           panel(
             "Interactions",
             [
-              "Command center opens",
               "Workflow runs",
               "Human approvals",
               "Hail simulations",
               "Email clicks",
+              "Questions asked",
+              "Job analyses",
             ],
-            ["agent-open", "agent-run", "agent-approved", "storm", "contact"],
+            [
+              "agent-run",
+              "agent-approved",
+              "storm",
+              "contact",
+              "ask-question",
+              "match-analyze",
+            ],
           ) +
           panel(
             "Application links",

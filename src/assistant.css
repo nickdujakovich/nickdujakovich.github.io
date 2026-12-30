@@ -1,0 +1,165 @@
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog.nick-assistant {
+  width: min(94vw, 730px);
+  max-height: 90dvh;
+  padding: clamp(18px, 3vw, 36px);
+  background:
+    radial-gradient(ellipse at top right, #1b2617, transparent 55%), #101410;
+  color: #f4f7f1;
+  border: 1px solid #384136;
+  border-radius: 22px;
+  overscroll-behavior: contain;
+  scrollbar-color: #465441 transparent;
+}
+.nick-assistant::backdrop {
+  background: #040704d9;
+  backdrop-filter: blur(12px);
+}
+.na-head,
+.na-head > div,
+.na-prompts,
+.na-send {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.na-head > div {
+  gap: 22px;
+}
+.na-head button {
+  font-size: 14px;
+  padding: 9px 0;
+  border-bottom: 2px solid transparent;
+}
+.na-head [aria-pressed="true"] {
+  color: var(--acid);
+  border-color: var(--acid);
+}
+.na-head .na-x {
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #495246;
+  justify-content: center;
+  font-size: 22px;
+}
+.nick-assistant h2 {
+  font-size: clamp(27px, 3vw, 42px);
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+  margin: 26px 0 10px;
+}
+.nick-assistant p {
+  max-width: none;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #c3cdbf;
+}
+.na-prompts {
+  justify-content: start;
+  flex-wrap: wrap;
+  margin: 22px 0;
+}
+.na-prompts button {
+  font-size: 13px;
+  border: 1px solid #384432;
+  background: #1c231a;
+  border-radius: 24px;
+  padding: 9px 13px;
+}
+.na-example,
+.na-fact button,
+.na-fact a {
+  font-size: 14px;
+  margin: 15px 0;
+  color: var(--acid);
+}
+.nick-assistant textarea {
+  background: #090d09;
+  color: white;
+  resize: vertical;
+  border: 1px solid #4a5546;
+  border-radius: 13px;
+  padding: 16px;
+  font:
+    500 16px/1.5 "Manrope Variable",
+    sans-serif;
+  width: 100%;
+}
+.nick-assistant textarea:focus {
+  outline: 1px solid var(--acid);
+}
+.na-send {
+  margin-top: 14px;
+  gap: 20px;
+}
+.na-send p {
+  font-size: 12px;
+  max-width: 350px;
+}
+.na-send .pill {
+  padding: 13px 20px;
+  white-space: nowrap;
+}
+.na-send .pill:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.na-result {
+  border-top: 1px solid #3e463a;
+  margin-top: 24px;
+  padding: 24px 0 0;
+}
+.na-result small {
+  font-size: 11px;
+  margin-bottom: 12px;
+}
+.na-result h3 {
+  font-size: 20px;
+  letter-spacing: -0.035em;
+  margin: 22px 0 8px;
+}
+.na-fact {
+  border-left: 2px solid #566e42;
+  margin: 16px 0;
+  padding-left: 14px;
+}
+.na-fact p {
+  font-size: 14px;
+  margin-top: 6px;
+}
+@media (max-width: 540px) {
+  .na-send {
+    align-items: start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .na-send .pill {
+    width: 100%;
+    justify-content: center;
+  }
+  .na-prompts {
+    gap: 6px;
+  }
+  .na-prompts button {
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+}
+.nick-assistant {
+  --pad: clamp(18px, 3vw, 36px);
+  padding-top: 0;
+  scroll-padding-top: 72px;
+}
+.na-head {
+  position: sticky;
+  top: 0;
+  background: #101410;
+  z-index: 2;
+  padding: 13px var(--pad);
+  margin-inline: calc(-1 * var(--pad));
+  border-bottom: 1px solid #31392c;
+}

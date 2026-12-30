@@ -3,10 +3,13 @@ import { visit, track } from "./metrics";
 import Storm from "./Storm";
 import { systems, layouts } from "./systems";
 import "./explore.css";
-import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import { lazy, createSignal, For, onCleanup, onMount, Show } from "solid-js";
 
 import { sculpture } from "./sculpture";
 
+const Overview = lazy(() => import("./Overview"));
+const Assistant = lazy(() => import("./Assistant"));
+const Incident = lazy(() => import("./Incident"));
 const chapters = [
   [
     "Introduction",
@@ -103,6 +106,18 @@ export default function App() {
     explore(false);
     original.focus({ preventScroll: true });
   }
+  type Panel = "overview" | "incident" | "ask" | "match";
+  const [panel, setPanel] = createSignal<Panel>();
+  function launch(name: Panel) {
+    if (open()) trigger.focus({ preventScroll: true });
+    showMenu(false);
+    cancelSnap();
+    track(name + "-open");
+    setPanel(name);
+  }
+  function dismiss() {
+    setPanel(undefined);
+  }
   const [lab, setLab] = createSignal(false);
   const centerOpacity = () =>
     exploring()
@@ -160,7 +175,7 @@ export default function App() {
       );
     tick();
     const timer = setInterval(tick, 15000);
-    visit();
+    onCleanup(visit());
     const art = sculpture(canvas);
     inspect = art.inspect;
     let frame = 0,
@@ -195,7 +210,7 @@ export default function App() {
     };
     function settle() {
       const step = range() / end;
-      if (lab() || exploring() || step <= 0 || touching) return;
+      if (panel() || lab() || exploring() || step <= 0 || touching) return;
       const start = scrollY;
       const distance = Math.round(start / step) * step - start;
       if (Math.abs(distance) < 1) return;
@@ -253,7 +268,7 @@ export default function App() {
     window.addEventListener("scroll", scroll, { passive: true });
     window.addEventListener("resize", scroll);
     function key(e: KeyboardEvent) {
-      if (lab()) return;
+      if (panel() || lab()) return;
       if (exploring()) {
         if (!storm() && e.key === "Escape") exit();
         return;
@@ -318,6 +333,12 @@ export default function App() {
         <span class="place">
           Oklahoma City, OK <i /> {time()}
         </span>
+        <button class="overview-trigger" onClick={() => launch("overview")}>
+          Overview
+        </button>
+        <button class="ask-trigger" onClick={() => launch("ask")}>
+          Ask Nick
+        </button>
         <div
           ref={menu}
           class="menu-wrap"
@@ -362,6 +383,9 @@ export default function App() {
                     Résumé <Arrow angle={-45} />
                   </a>
                 </div>
+                <button class="job-link" onClick={() => launch("match")}>
+                  Match a job description <Arrow angle={-45} />
+                </button>
                 <For each={chapters}>
                   {(chapter, n) => (
                     <button
@@ -378,8 +402,9 @@ export default function App() {
                 </For>
                 <p class="privacy-note">
                   This site records approximate city and region, referral
-                  categories, link codes and interactions for seven days. Enable
-                  Do Not Track or Global Privacy Control to opt out.
+                  categories, link codes, interactions, active time and scroll
+                  depth for seven days. Enable Do Not Track or Global Privacy
+                  Control to opt out.
                 </p>
               </div>
             </div>
@@ -445,6 +470,11 @@ export default function App() {
             <small>Case study / {chapters[index()][0]}</small>
             <h2>{study().title}</h2>
             <p>{study().problem}</p>{" "}
+            <Show when={index() === 2}>
+              <button class="pill" onClick={() => launch("incident")}>
+                Simulate an incident <Arrow angle={-45} />
+              </button>
+            </Show>
             <Show when={index() === 5}>
               <button
                 class="pill"
@@ -517,6 +547,19 @@ export default function App() {
           />
         </div>
       </section>
+      <Show when={panel() === "overview"}>
+        <Overview close={dismiss} navigate={go} />
+      </Show>
+      <Show when={panel() === "incident"}>
+        <Incident close={dismiss} />
+      </Show>
+      <Show when={panel() === "ask" || panel() === "match"}>
+        <Assistant
+          mode={panel() === "match" ? "match" : "ask"}
+          close={dismiss}
+          navigate={go}
+        />
+      </Show>
       <Show when={storm()}>
         <Storm
           close={() => {

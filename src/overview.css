@@ -1,0 +1,228 @@
+html:has(dialog.overview[open]) {
+  overflow: hidden;
+}
+dialog.overview {
+  --ov-line: #363e33;
+  background:
+    radial-gradient(ellipse at 80% 0, #212e1a66, transparent 47%), #101410;
+  color: #f6f7f1;
+  padding: 0;
+  width: min(1100px, 95vw);
+  max-height: 94dvh;
+  border: 1px solid var(--ov-line);
+  border-radius: 22px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #545f50 #101410;
+}
+.overview::backdrop {
+  background: #040605d6;
+  backdrop-filter: blur(12px);
+}
+.ov-content {
+  padding: 0 clamp(20px, 3vw, 44px) 30px;
+}
+.ov-bar,
+.ov-intro,
+.ov-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ov-bar {
+  position: sticky;
+  top: 0;
+  padding: 12px clamp(20px, 3vw, 44px);
+  background: #101410f7;
+  z-index: 1;
+}
+.ov-bar button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--ov-line);
+  justify-content: center;
+  font: 23px Arial;
+}
+.ov-intro h2 {
+  font-size: clamp(30px, 4.25vw, 58px);
+  font-weight: 650;
+  line-height: 1.06;
+  letter-spacing: -0.07em;
+  margin: 0 0 10px;
+}
+.overview p,
+.ov-contact {
+  font:
+    480 14px/1.5 "Manrope Variable",
+    sans-serif;
+  color: #c2cabc;
+  max-width: unset;
+}
+.ov-intro p:first-of-type {
+  color: #f6f7f1;
+  font-weight: 600;
+}
+.ov-actions {
+  font-size: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  column-gap: 20px;
+}
+.ov-actions a:first-child {
+  grid-column: 1/-1;
+  justify-content: center;
+  background: var(--acid);
+  color: #101510;
+  padding: 12px 20px;
+  border-radius: 32px;
+  font-weight: 750;
+}
+.ov-actions a:first-child:hover {
+  background: #d7ff9d;
+}
+.ov-contact {
+  display: none;
+}
+.ov-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-block: 1px solid var(--ov-line);
+  margin: 22px 0;
+  padding: 18px 0;
+  gap: 16px;
+}
+.ov-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+}
+.ov-stats dt {
+  font-size: 13px;
+  color: #c2cabc;
+  font-weight: 500;
+}
+.ov-stats dd {
+  margin: 0;
+  font-size: clamp(24px, 2.45vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+.ov-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5%;
+}
+.ov-columns h3 {
+  font: var(--mono);
+  color: var(--acid);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin: 20px 0 8px;
+}
+.ov-columns h3:first-child {
+  margin-top: 0;
+}
+.ov-entry + .ov-entry {
+  margin-top: 12px;
+}
+.ov-entry button {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.3;
+  min-height: 32px;
+  text-align: left;
+}
+.ov-entry em {
+  font-size: 15px;
+}
+.ov-date {
+  font-size: 13px;
+  color: #a9b9a1;
+  margin-bottom: 4px;
+}
+@media (max-width: 730px) {
+  .ov-intro {
+    display: block;
+  }
+  .ov-columns {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .ov-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px 22px;
+    margin-top: 15px;
+  }
+  .ov-actions a:first-child {
+    width: 100%;
+  }
+  .ov-actions a,
+  .ov-actions button,
+  .ov-entry button {
+    min-height: 40px;
+  }
+  .ov-stats {
+    grid-template-columns: 1fr 1fr;
+    margin: 14px 0 20px;
+  }
+  .ov-bar small {
+    font-size: 10px;
+  }
+}
+@media print {
+  html:has(.overview[open]),
+  html:has(.overview[open]) :is(body, #root, main, dialog.overview) {
+    color: #111;
+    background: white;
+    display: block;
+    position: static;
+    overflow: visible;
+    height: auto;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: none;
+    margin: 0;
+  }
+  html:has(.overview[open]) main > :not(.overview),
+  .overview[open] :is(.ov-actions, .ov-bar, em) {
+    display: none !important;
+  }
+  .overview[open]::backdrop {
+    background: white;
+    backdrop-filter: none;
+  }
+  .overview[open] * {
+    color: #111 !important;
+  }
+  .overview[open] .ov-contact {
+    display: block;
+  }
+  .ov-content {
+    padding: 0;
+  }
+  .overview[open] .ov-columns {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .overview[open] .ov-stats {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .overview[open] p,
+  .overview[open] .ov-date,
+  .overview[open] dt {
+    font-size: 10pt;
+  }
+  .overview[open] .ov-entry button {
+    font-size: 12pt;
+    min-height: 24px;
+  }
+}

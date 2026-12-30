@@ -8,6 +8,7 @@ import {
   parse,
   activitySchema,
   insertActivity,
+  saveSnapshot,
   prune,
   recent,
 } from "./events.mjs";
@@ -58,6 +59,11 @@ function listen(host) {
       }
       const hit = parse(event);
       if (!hit) return send(400);
+      if (hit.snapshot) {
+        db.prepare(saveSnapshot).run(...hit.snapshot, null);
+        db.exec(prune);
+        return send(204);
+      }
       if (
         !hit.params ||
         db.prepare(insertActivity).run(...hit.params, null).changes
@@ -72,6 +78,12 @@ function listen(host) {
         req.headers["sec-fetch-mode"] !== "navigate")
     )
       return send(403);
+    if (req.url === "/atlas.json")
+      return send(
+        200,
+        readFileSync(new URL("atlas.json", import.meta.url)),
+        "application/json",
+      );
     if (req.url === "/selects.css")
       return send(
         200,

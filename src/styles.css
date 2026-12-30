@@ -589,3 +589,127 @@ html:has(.agent-lab[open]) {
   padding: 10px 12px 3px;
   border-top: 1px solid #ffffff15;
 }
+
+:where(button, a, select, input, textarea, summary):focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: 3px;
+}
+.panel button:focus-visible,
+.cc-item:focus-visible {
+  outline-offset: -3px;
+}
+header .overview-trigger,
+header .ask-trigger {
+  min-height: 42px;
+  white-space: nowrap;
+  justify-content: center;
+}
+header .ask-trigger {
+  padding: 0 17px;
+  border-radius: 30px;
+  color: var(--acid);
+  background: #bbff600b;
+  border: 1px solid #bbff6044;
+}
+header .ask-trigger:hover {
+  background: #bbff601a;
+  border-color: var(--acid);
+}
+header .overview-trigger {
+  margin-left: auto;
+}
+header .overview-trigger ~ .menu-wrap {
+  margin-left: 0;
+}
+header:has(.overview-trigger) .place {
+  margin-right: 0;
+}
+@media (max-width: 840px) {
+  header:has(.overview-trigger) .place {
+    display: none;
+  }
+}
+@media (max-width: 450px) {
+  header {
+    gap: clamp(10px, 3.8vw, 17px);
+  }
+  header .ask-trigger {
+    padding: 0 12px;
+    min-height: 38px;
+  }
+  header .menu {
+    gap: 9px;
+  }
+  header .menu span {
+    width: 20px;
+  }
+}
+@media (max-width: 355px) {
+  header {
+    font-size: 12px;
+    gap: 10px;
+  }
+  header .logo svg {
+    width: 38px;
+  }
+  header .ask-trigger {
+    padding: 0 8px;
+  }
+  header .menu span {
+    width: 16px;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .controls button {
+    width: 42px;
+    height: 42px;
+  }
+  footer {
+    gap: 3vw;
+  }
+  .story p {
+    font-size: clamp(13px, min(4vw, 2.08dvh), 19px);
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) and (max-height: 635px) {
+  main:not(.exploring) section {
+    grid-template-rows: 39% 61%;
+  }
+  .story h1.compact {
+    font-size: 5.5dvh;
+  }
+  .story p {
+    line-height: 1.37;
+  }
+}
+@media (max-height: 400px) and (orientation: landscape) {
+  .story p {
+    font-size: 12px;
+  }
+  .story h1.compact {
+    font-size: 8dvh;
+  }
+  .story .inspect {
+    padding: 4px 0;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) and (max-height: 635px) {
+  main .cc-stage .cc-live,
+  main .cc-stage .cc-columns {
+    padding-block: 5px;
+  }
+  main .cc-stage .cc-item {
+    padding-block: 3px;
+  }
+  main .cc-stage .cc-item > span {
+    font-size: 9px;
+  }
+}
+.panel button.job-link {
+  justify-content: space-between;
+  color: var(--acid);
+  border-bottom: 1px solid #ffffff15;
+  border-radius: 0;
+  margin-bottom: 6px;
+  font-size: 14px;
+}

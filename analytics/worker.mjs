@@ -6,6 +6,7 @@ import {
   parse,
   activitySchema,
   insertActivity,
+  saveSnapshot,
   prune,
   recent,
   requestPlace,
@@ -24,14 +25,17 @@ export class PortfolioCounts extends DurableObject {
     )
       this.sql.exec("ALTER TABLE activity ADD COLUMN place TEXT");
   }
-  async increment({ event, params }, place) {
-    if (params) {
-      if (!this.sql.exec(insertActivity, ...params, place).rowsWritten) return;
+  async increment({ event, params, snapshot }, place) {
+    if (params || snapshot) {
+      const result = snapshot
+        ? this.sql.exec(saveSnapshot, ...snapshot, place)
+        : this.sql.exec(insertActivity, ...params, place);
+      if (!result.rowsWritten) return;
       this.sql.exec(prune);
       if ((await this.ctx.storage.getAlarm()) === null)
         await this.ctx.storage.setAlarm(Date.now() + 3600000);
     }
-    this.sql.exec(write, event);
+    if (!snapshot) this.sql.exec(write, event);
   }
   async alarm() {
     this.sql.exec(prune);

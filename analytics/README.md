@@ -19,3 +19,11 @@ Expand a page load to see named actions in order. A fresh random ID is held in m
 Create a labeled link under Recent visits. Labels live in local storage for this dashboard origin on this browser. Opening a shared link associates the visit with its code, including when someone forwards it. A label does not verify a person's identity.
 
 Production events include Cloudflare’s estimated city, state or region, and country when available. The dashboard summarizes the five most common locations among the recent visits shown. Local previews and older records lack location data. No raw IP address or coordinates are stored in the analytics database.
+
+## Engagement
+
+The seven-day panel uses the most recent 2,000 activity records, independent of the 7/30/90-day aggregate selector. Filter it and the visit timeline together by selecting a highlighted country or US state. The map reflects estimated network regions and marker positions are regional centroids. Pulses indicate activity in the past five minutes at refresh. Cities appear below the map. Regions absent from the simplified geometry still appear in the visit list. Local preview has no network locations.
+
+Active time includes a visible page for up to 30 seconds after the latest input. Time is attributed to the nearest scroll chapter, including time spent in its overlays. Depth is the furthest scroll position, including chapter jumps. A cumulative snapshot is sent every ten seconds when changed and when a page is hidden. Only the latest snapshot is kept per visit using sequence zero. Each chapter is capped at 46,655 seconds. Totals exclude individual snapshots, and summary averages use visits with measurements, which may miss abrupt exits. The funnel counts visits with actions in order. Direct jumps into project details also count as viewing that project.
+
+Map shapes in `atlas.json` are projected locally from [world-atlas](https://github.com/topojson/world-atlas) countries-110m (Natural Earth, Equal Earth projection) and [us-atlas](https://github.com/topojson/us-atlas) states-albers-10m (US Census Bureau). See `atlas-LICENSE`. No visitor data is sent to map providers.

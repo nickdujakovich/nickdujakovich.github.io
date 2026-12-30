@@ -1,0 +1,365 @@
+html:has(dialog.incident[open]) {
+  overflow: hidden;
+}
+dialog.incident {
+  --inc-line: #343e32;
+  --inc-red: #ff9f90;
+  --inc-dim: #aabbac;
+  background:
+    radial-gradient(ellipse 58% 45% at 22% 0, #22331b7d, transparent), #0d100e;
+  border: 1px solid #404a3c;
+  border-radius: 22px;
+  padding: clamp(16px, 2.3vw, 30px);
+  width: min(1070px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  color: #edf4e9;
+  overscroll-behavior: contain;
+  scrollbar-color: #46533f #101510;
+}
+.incident::backdrop {
+  background: #030503ce;
+  backdrop-filter: blur(12px);
+}
+.incident .inc-header,
+.incident .inc-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.incident .inc-header button {
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid #47543f;
+  font: 22px/1 sans-serif;
+}
+.incident button {
+  font-size: 14px;
+}
+.incident button:focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: 3px;
+}
+.incident h2 {
+  font-size: clamp(28px, 3.4vw, 46px);
+  letter-spacing: -0.06em;
+  line-height: 1.08;
+  margin: 5px 0 10px;
+}
+.incident h3 {
+  font-size: clamp(22px, 2.2vw, 29px);
+  line-height: 1.15;
+  letter-spacing: -0.05em;
+  margin: 18px 0 9px;
+}
+.incident p {
+  font-size: 14px;
+  color: #b9c6b7;
+  line-height: 1.52;
+  max-width: none;
+}
+.incident .inc-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 20px 0 15px;
+}
+.incident .inc-options button {
+  padding: 10px 13px;
+  border: 1px solid var(--inc-line);
+  border-radius: 20px;
+  font-size: 13px;
+  justify-content: center;
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+.incident button[aria-pressed="true"] {
+  background: #22301b;
+  border-color: #89bc52;
+  color: var(--acid);
+}
+.incident .inc-layout {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 14px;
+}
+.incident .inc-map,
+.incident .inc-response,
+.incident .inc-stats > div {
+  background: #131813;
+  border: 1px solid var(--inc-line);
+  border-radius: 16px;
+  min-width: 0;
+  padding: 18px;
+}
+.incident .inc-map {
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(#bfff8612 0.8px, transparent 1px) center/16px 16px,
+    #111610;
+}
+.incident .inc-caption,
+.incident .inc-stats span {
+  color: var(--inc-dim);
+  font: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+}
+.incident .inc-caption b {
+  font-weight: 400;
+  color: var(--acid);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.incident .inc-caption b:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 100%;
+  box-shadow: 0 0 9px currentColor;
+}
+.incident .inc-caption button {
+  font-size: 12px;
+  color: #d9e2d6;
+}
+.incident .inc-caption button:hover {
+  color: var(--acid);
+}
+.incident .inc-caption .alert,
+.incident .inc-stats .alert {
+  color: var(--inc-red);
+}
+.incident .inc-caption .pending {
+  color: #ffd788;
+}
+.incident .inc-routes {
+  width: 100%;
+  margin: auto;
+  max-height: 310px;
+}
+.incident .inc-routes g {
+  color: var(--acid);
+}
+.incident .inc-routes g[data-tone="fault"] {
+  color: var(--inc-red);
+}
+.incident .inc-routes g[data-tone="idle"] {
+  color: #93a08f;
+}
+.incident .inc-routes rect {
+  stroke: currentColor;
+  fill: #1f2a1c;
+}
+.incident .inc-routes [data-tone="fault"] rect {
+  fill: #39201b;
+}
+.incident .inc-routes [data-tone="idle"] rect {
+  fill: #141a14;
+  stroke-dasharray: 4 3;
+}
+.incident .inc-routes text {
+  fill: #fff;
+  font-size: 16px;
+  text-anchor: middle;
+}
+.incident .inc-routes .inc-health {
+  font:
+    13px "IBM Plex Mono",
+    monospace;
+  fill: currentColor;
+}
+.incident .inc-routes path {
+  stroke: currentColor;
+  fill: none;
+}
+.incident .wire {
+  opacity: 0.36;
+  stroke-width: 1.4;
+}
+.incident .packet {
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 3 26;
+}
+.incident [data-tone="idle"] .packet {
+  display: none;
+}
+.incident .inc-run {
+  color: #10160e;
+  background: var(--acid);
+  font-weight: 750;
+  padding: 14px 21px;
+  gap: 24px;
+  border-radius: 30px;
+  margin-top: 24px;
+}
+.incident .inc-run:hover {
+  background: #d6ff9a;
+}
+.incident .inc-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.incident .inc-actions button {
+  padding: 10px 13px;
+  text-align: left;
+  border: 1px solid #404a3c;
+  border-radius: 11px;
+  font-size: 13px;
+}
+.incident .inc-actions button span {
+  font: var(--mono);
+  color: var(--acid);
+  padding-right: 7px;
+  border-right: 1px solid #526349;
+}
+.incident .inc-actions button[aria-disabled="true"] {
+  cursor: progress;
+}
+.incident .inc-actions button[aria-pressed="true"] {
+  border-color: #89bc52;
+}
+.incident .inc-result {
+  margin-top: 14px;
+  padding-left: 12px;
+  border-left: 2px solid #86997b;
+  color: #e0eadc;
+  font-size: 13px;
+}
+.incident .inc-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.incident .inc-stats > div {
+  display: grid;
+  grid-template-columns: 1fr 38%;
+  align-items: center;
+  gap: 4px 7px;
+}
+.incident .inc-stats strong {
+  color: var(--acid);
+  font:
+    600 clamp(20px, 2vw, 28px) "Manrope Variable",
+    sans-serif;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+.incident .inc-stats svg {
+  width: 100%;
+  height: 46px;
+  grid-column: 2;
+  grid-row: 1/4;
+  stroke: var(--acid);
+  stroke-width: 1.5;
+  fill: none;
+}
+.incident .inc-stats strong.alert + svg {
+  stroke: var(--inc-red);
+}
+.incident .inc-stats span:last-child {
+  text-transform: none;
+  letter-spacing: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .incident .packet {
+    animation: inc-traffic 1.25s linear infinite;
+  }
+  .incident [data-tone="fault"] .packet {
+    animation-duration: 3s;
+  }
+  @keyframes inc-traffic {
+    to {
+      stroke-dashoffset: -29;
+    }
+  }
+  .incident .inc-routes g {
+    transition: color 0.3s;
+  }
+}
+@media (max-width: 800px) {
+  .incident .inc-layout {
+    grid-template-columns: 1fr;
+  }
+  .incident .inc-routes {
+    max-height: 220px;
+  }
+  .incident .inc-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 12px;
+  }
+  .incident .inc-options button {
+    font-size: 12px;
+    padding: 10px 4px;
+  }
+  .incident .inc-stats {
+    gap: 6px;
+  }
+  .incident .inc-stats > div {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px;
+  }
+  .incident .inc-stats svg {
+    height: 30px;
+  }
+  .incident .inc-stats span {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .incident .inc-stats strong {
+    font-size: 18px;
+  }
+  .incident .inc-map,
+  .incident .inc-response {
+    padding: 14px;
+  }
+  .incident .inc-header small,
+  .incident .inc-caption {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .incident h3 {
+    margin: 10px 0 6px;
+  }
+  .incident .inc-run {
+    margin-top: 14px;
+  }
+  .incident p {
+    font-size: 13px;
+  }
+}
+@media (max-width: 470px) {
+  .incident .inc-options {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .incident .inc-stats > div {
+    padding: 8px 5px;
+  }
+  .incident .inc-stats span {
+    font-size: 9px;
+  }
+  .incident .inc-stats strong {
+    font-size: 16px;
+  }
+  .incident .inc-routes {
+    margin-top: 6px;
+  }
+  .incident .inc-routes text {
+    font-size: 18px;
+  }
+  .incident .inc-routes .inc-health {
+    font-size: 15px;
+  }
+}

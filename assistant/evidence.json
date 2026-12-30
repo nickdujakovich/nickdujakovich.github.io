@@ -1,0 +1,74 @@
+[
+  [
+    "Career",
+    "Nikolas Dujakovich is a senior software engineer with 6+ years in financial services. He earned a BS in Computer Science from California State University San Marcos in 2020.",
+    0,
+    "years|experience|degree|education|career|background|computer science"
+  ],
+  [
+    "Technical leadership",
+    "At AmeriSave he provides technical guidance to seven engineers, mentors teammates, reviews pull requests, assigns work and interviews candidates. At Capital One he led an internship project.",
+    2,
+    "leadership|lead|mentor|team|interview|technical direction|people management"
+  ],
+  [
+    "Lending at scale",
+    "Since February 2025 he has been a senior software engineer at AmeriSave. He owns the technology behind InstaWizard, serving 33,000+ daily users and supporting about 60% of funded loans. The team deploys 2–3 times a week.",
+    2,
+    "amerisave|scale|scalability|loan|mortgage|lending|users|instawizard|impact|ownership"
+  ],
+  [
+    "Cloud architecture",
+    "He leads a microservices rebuild on Azure using Vue 3, Nuxt 3, TypeScript, Fastify, Redis, SQL Server and Cloudflare.",
+    2,
+    "microservices|azure|vue|nuxt|typescript|fastify|redis|sql|cloud|architecture|backend|distributed systems"
+  ],
+  [
+    "Observability",
+    "As on-call lead, he coordinates incident response and implemented Datadog RUM, APM, dashboards and alerts. He used New Relic and Splunk at Capital One.",
+    2,
+    "on-call|reliability|observability|monitoring|incident|datadog|splunk|new relic|sre"
+  ],
+  [
+    "AI engineering",
+    "He built an agent that fetches Datadog errors, fixes code and opens pull requests for human review. GitLab handles deployment after merge. He also uses Cursor and Codex for engineering automation.",
+    3,
+    "ai|agents|automation|gitlab|cursor|codex|ci/cd|devops|datadog"
+  ],
+  [
+    "Customer communications",
+    "He integrated Gemini with Salesforce Marketing Cloud to personalize customer outreach and automate campaigns. He also built a self-service Optimizely A/B testing framework.",
+    3,
+    "gemini|salesforce|marketing|llm|generative ai|a/b|experimentation|optimizely"
+  ],
+  [
+    "Frontend platforms",
+    "At Capital One from August 2020 to February 2025 he integrated Auto Navigator Search for hundreds of dealerships and owned the Trade-In microfrontend. He used React, SolidJS, LitElement and TypeScript, integrating with Angular.",
+    1,
+    "capital one|frontend|front-end|react|angular|solidjs|microfrontend|automotive|trade-in|dealer|ui"
+  ],
+  [
+    "Independent products",
+    "Hosting, maintenance, SEO and software integrations for storage facilities generate about $25K ARR. He is also building StowCore, a multi-facility SaaS product using React Native, Expo, TypeScript and Cloudflare Workers for reservations, payments and access.",
+    4,
+    "stowcore|saas|product|independent|startup|founder|revenue|arr|commercial|mobile|react native|expo|storage|cloudflare workers|entrepreneur"
+  ],
+  [
+    "StormReach",
+    "He designed a multi-tenant event-driven platform that matches NOAA alerts to service areas and generates campaigns for roofing and auto repair businesses.",
+    5,
+    "stormreach|event-driven|geospatial|multi-tenant|weather|noaa"
+  ],
+  [
+    "Availability",
+    "He is a U.S. citizen based in Oklahoma City, open to remote work and relocation. His email is nikolasdujakovich@gmail.com.",
+    6,
+    "remote|relocation|location|contact|citizen|eligible|email|where|based|availability"
+  ],
+  [
+    "Additional résumé skills",
+    "His résumé also lists Node.js, JavaScript, Kotlin, Spring Boot, AWS, Next.js, PostgreSQL, SQLite, D1, R2, REST, Stripe, Vitest, Cypress, Jest, Playwright, Tailwind CSS and the OpenAI API.",
+    -1,
+    "node|javascript|kotlin|spring boot|aws|next.js|postgres|sqlite|stripe|rest|vitest|cypress|jest|playwright|tailwind|openai|testing"
+  ]
+]

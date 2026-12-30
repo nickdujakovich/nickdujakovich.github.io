@@ -2,6 +2,9 @@ import { layouts } from "./systems";
 import { Vector3, Matrix4 } from "three";
 
 const tau = Math.PI * 2;
+const facilityRotation = new Matrix4()
+  .makeRotationX(-0.58)
+  .multiply(new Matrix4().makeRotationY(-0.62));
 // Sample the front and extruded edges of a custom ND monogram.
 function lettering() {
   const points: Vector3[] = [];
@@ -80,9 +83,7 @@ function shape(n: number, k: number, count: number) {
       x + (r - 0.5) * 1.04,
       s < 0.4 ? -0.5 : 0.55 - s,
       z + (s < 0.4 ? s / 0.4 - 0.5 : 0.5) * 0.69,
-    )
-      .applyMatrix4(new Matrix4().makeRotationY(-0.62))
-      .applyMatrix4(new Matrix4().makeRotationX(-0.58));
+    ).applyMatrix4(facilityRotation);
   }
   const d = 1.7 * Math.sqrt(u),
     l = d * 4 + ((k % 5) * tau) / 5 + r * 0.75;
@@ -99,11 +100,17 @@ export function sculpture(canvas: HTMLCanvasElement) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   // Cache each cloud so reversing the scroll retraces the same paths.
   const base = lettering();
-  const clouds = [
-    base,
-    ...[1, 2, 3, 4, 5].map((n) => base.map((_, k) => shape(n, k, base.length))),
-    base,
-  ];
+  const clouds = new Map<number, Vector3[]>([
+    [0, base],
+    [6, base],
+  ]);
+  function cloud(n: number) {
+    const cached = clouds.get(n);
+    if (cached) return cached;
+    const points = base.map((_, k) => shape(n, k, base.length));
+    clouds.set(n, points);
+    return points;
+  }
   const dust = Array.from(
     { length: 1250 },
     () =>
@@ -158,16 +165,16 @@ export function sculpture(canvas: HTMLCanvasElement) {
       : Math.max(0, Math.min(1, morph + (goal ? step : -step)));
     const blend = morph * morph * (3 - 2 * morph);
     const unit = Math.min(canvas.width, canvas.height);
-    const angle = tau * blend + now * 0.00048;
+    const angle = tau * blend + (reduced.matches ? 0 : now * 0.00048);
     const cos = Math.cos(angle),
       sin = Math.sin(angle);
-    const t = reduced.matches ? 0 : performance.now() / 1000;
-    rx += (x - rx) * 0.06;
-    ry += (y - ry) * 0.06;
-    const chapter = Math.min(Math.floor(position), clouds.length - 2);
-    const from = clouds[chapter],
-      target = clouds[chapter + 1];
+    const t = reduced.matches ? 0 : now / 1000;
+    rx = reduced.matches ? 0 : rx + (x - rx) * 0.06;
+    ry = reduced.matches ? 0 : ry + (y - ry) * 0.06;
+    const chapter = Math.floor(position);
     const local = position - chapter;
+    const from = cloud(chapter);
+    const target = local ? cloud(chapter + 1) : from;
 
     matrix
       .makeRotationZ(-0.105)
@@ -187,6 +194,8 @@ export function sculpture(canvas: HTMLCanvasElement) {
       if (k < 0) {
         v.copy(dust[-k - 1]);
         v.y += 0.09 * Math.sin(t + k);
+      } else if (!local) {
+        v.copy(from[k]);
       } else {
         // Stagger particle groups across the interval, independent of playback direction.
         const phase = Math.min(
@@ -241,9 +250,32 @@ export function sculpture(canvas: HTMLCanvasElement) {
       ctx.fillRect(px, py, size, size);
     }
   }
-  function animate() {
-    if (!document.hidden && !reduced.matches) render();
+  // Keep scroll and pointer feedback responsive, but limit idle movement
+  // to 30 fps. The AI chapter completely obscures the particle canvas.
+  let dirty = true;
+  function animate(now: number) {
+    frame = 0;
+    if (document.hidden || reduced.matches) return;
+    const inMotion =
+      dirty ||
+      Math.abs(x - rx) + Math.abs(y - ry) > 0.01 ||
+      morph !== (selected < 0 ? 0 : 1);
+    if (
+      (inMotion || now - lastTime >= 32) &&
+      !document.querySelector("dialog[open]") &&
+      (selected >= 0 || morph > 0 || Math.abs(position - 3) > 0.2)
+    ) {
+      render();
+      dirty = false;
+    }
     frame = requestAnimationFrame(animate);
+  }
+  function updateMotion() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    if (document.hidden) return;
+    if (reduced.matches) render();
+    else frame = requestAnimationFrame(animate);
   }
   function pointer(e: PointerEvent) {
     x = (e.clientX / innerWidth) * 2 - 1;
@@ -253,7 +285,9 @@ export function sculpture(canvas: HTMLCanvasElement) {
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   resize();
-  animate();
+  reduced.addEventListener("change", updateMotion);
+  document.addEventListener("visibilitychange", updateMotion);
+  updateMotion();
   return {
     inspect(n: number, id?: number) {
       if (id !== undefined) layout = layouts[id];
@@ -261,11 +295,15 @@ export function sculpture(canvas: HTMLCanvasElement) {
       if (reduced.matches) render();
     },
     go(n: number) {
+      if (n === position) return;
       position = n;
+      dirty = true;
       if (reduced.matches) render();
     },
     dispose() {
       observer.disconnect();
+      reduced.removeEventListener("change", updateMotion);
+      document.removeEventListener("visibilitychange", updateMotion);
       cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", pointer);
     },
